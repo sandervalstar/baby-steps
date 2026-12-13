@@ -92,6 +92,8 @@ npm run preview -- --port 4178 --strictPort
 
 Install from a supported browser, or use Add to Home Screen on iOS. Offline shell caching is enabled for production builds, not Vite development. Updates are offered explicitly rather than reloading an active session automatically. Use HTTPS outside localhost.
 
+The browser theme color and color scheme follow the selected appearance and dark palette after the app loads. The Android browser or OS controls whether these hints also affect the navigation bar; web apps cannot directly set its color. The launch screen may briefly use the manifest's light background before the saved preference loads.
+
 ### GitHub Pages
 
 The workflow in `.github/workflows/pages.yml` publishes the frontend on pushes to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The project site is `https://sandervalstar.github.io/baby-steps/`; both the workflow's `VITE_BASE_PATH` and that URL must change if the repository is renamed. The default `/` base remains appropriate for local and native builds.

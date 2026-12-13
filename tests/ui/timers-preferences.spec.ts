@@ -20,14 +20,15 @@ test('three dark palettes apply across views and dialogs, persist, and respect s
   ];
   const tokens = () => app.locator('html').evaluate(el => {
     const style = getComputedStyle(el);
-    return { bg: style.getPropertyValue('--bg').trim(), accent: style.getPropertyValue('--sage').trim() };
+    return { bg: style.getPropertyValue('--bg').trim(), accent: style.getPropertyValue('--sage').trim(),
+      themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute('content'), colorScheme: style.colorScheme };
   });
   await app.emulateMedia({ colorScheme: 'dark' });
   for (const palette of palettes) {
     await navigate(app, 'More');
     await app.getByRole('combobox', { name: 'Dark theme', exact: true }).selectOption(palette.key);
     await expect(app.locator('html')).toHaveAttribute('data-dark-theme', palette.key);
-    expect(await tokens()).toEqual({ bg: palette.bg, accent: palette.accent });
+    expect(await tokens()).toEqual({ bg: palette.bg, accent: palette.accent, themeColor: palette.bg, colorScheme: 'dark' });
     const colors = await app.locator('html').evaluate(el => {
       const style = getComputedStyle(el);
       return Object.fromEntries(['text', 'muted', 'surface', 'raised', 'control'].map(key => [key, style.getPropertyValue(`--${key}`).trim()]));
@@ -41,13 +42,15 @@ test('three dark palettes apply across views and dialogs, persist, and respect s
     await expect(app.locator('html')).toHaveAttribute('data-dark-theme', palette.key);
     for (const view of ['Home', 'Logs', 'Reports', 'More'] as const) {
       await navigate(app, view);
-      expect(await tokens()).toEqual({ bg: palette.bg, accent: palette.accent });
+      expect(await tokens()).toEqual({ bg: palette.bg, accent: palette.accent, themeColor: palette.bg, colorScheme: 'dark' });
       const overflow = await app.locator('.app').evaluate(el => el.scrollWidth > el.clientWidth);
       expect(overflow, `${palette.key} ${view}: no horizontal overflow`).toBe(false);
     }
     await app.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('light');
     await expect(app.locator('html')).not.toHaveClass(/dark/);
     expect((await tokens()).bg).toBe('#f7f8f2');
+    expect((await tokens()).themeColor).toBe('#f7f8f2');
+    expect((await tokens()).colorScheme).toBe('light');
     await app.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('dark');
     await app.emulateMedia({ colorScheme: 'light' });
     await expect(app.locator('html')).toHaveClass(/dark/);
@@ -63,14 +66,16 @@ test('three dark palettes apply across views and dialogs, persist, and respect s
     expect(contrast(primaryStyles.color, primaryStyles.background)).toBeGreaterThanOrEqual(4.5);
     await app.getByRole('button', { name: 'Switch', exact: true }).click();
     await expect(app.getByRole('dialog')).toBeVisible();
-    expect(await tokens()).toEqual({ bg: palette.bg, accent: palette.accent });
+    expect(await tokens()).toEqual({ bg: palette.bg, accent: palette.accent, themeColor: palette.bg, colorScheme: 'dark' });
     await app.getByRole('button', { name: 'Close dialog', exact: true }).click();
     await expect(app.getByRole('dialog')).not.toBeVisible();
     await navigate(app, 'More');
     await app.getByRole('combobox', { name: 'Appearance', exact: true }).selectOption('system');
     await expect(app.locator('html')).not.toHaveClass(/dark/);
+    expect((await tokens()).themeColor).toBe('#f7f8f2');
     await app.emulateMedia({ colorScheme: 'dark' });
     await expect(app.locator('html')).toHaveClass(/dark/);
+    expect((await tokens()).themeColor).toBe(palette.bg);
   }
   await app.reload(); await synced(app); await navigate(app, 'More');
   await expect(app.getByRole('combobox', { name: 'Dark theme', exact: true })).toHaveValue('charcoal');

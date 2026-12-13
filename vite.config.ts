@@ -13,8 +13,8 @@ export default defineConfig({
         name: 'BabySteps — Baby Tracker',
         short_name: 'BabySteps',
         description: 'Feeding, sleep, diapers and milestones, together.',
-        theme_color: '#f6f7f2',
-        background_color: '#f6f7f2',
+        theme_color: '#f7f8f2',
+        background_color: '#f7f8f2',
         display: 'standalone',
         start_url: './',
         icons: [

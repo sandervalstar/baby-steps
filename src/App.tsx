@@ -34,7 +34,6 @@ export default function App() {
   const [user, setUser] = useState<User | null>(currentUser);
   const [appearance, setAppearance] = useState<Preferences['appearance']>('system');
   const [darkTheme, setDarkTheme] = useState<Preferences['darkTheme']>('graphite');
-  useEffect(() => { document.documentElement.dataset.darkTheme = darkTheme; }, [darkTheme]);
   useEffect(() => pb.authStore.onChange(() => setUser(currentUser())), []);
   useEffect(() => {
     if (!currentUser()) return;
@@ -45,10 +44,15 @@ export default function App() {
   }, []);
   useEffect(() => {
     const system = matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => document.documentElement.classList.toggle('dark', appearance === 'dark' || (appearance === 'system' && system.matches));
+    const apply = () => {
+      const root = document.documentElement;
+      root.dataset.darkTheme = darkTheme;
+      root.classList.toggle('dark', appearance === 'dark' || (appearance === 'system' && system.matches));
+      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
+    };
     apply(); system.addEventListener('change', apply);
     return () => system.removeEventListener('change', apply);
-  }, [appearance]);
+  }, [appearance, darkTheme]);
   return <IonApp><IonPage><IonContent>{user ? <Tracker key={user.id} user={user} setAppearance={setAppearance} setDarkTheme={setDarkTheme} /> : <Auth />}{!Capacitor.isNativePlatform() && <PwaUpdate />}</IonContent></IonPage></IonApp>;
 }
 

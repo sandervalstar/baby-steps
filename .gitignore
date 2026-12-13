@@ -19,5 +19,6 @@ pb_cache/
 .env.local
 .pockethostconfig
 .pocketbase/
+.pocketone/
 playwright-report/
 test-results/

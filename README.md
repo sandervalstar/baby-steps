@@ -129,19 +129,21 @@ Configure `VITE_POCKETBASE_URL` **before building**: `127.0.0.1` inside a simula
 
 ## PocketHost deployment
 
-The hosted instance `https://babysteps.pockethost.io` has not been modified by local development.
+The hosted instance `https://babysteps.pockethost.io` runs the backend for the GitHub Pages site. Its data is separate from the local development database.
 
-1. Back up the instance. Use a PocketBase version compatible with the local tested version (0.40.6).
-2. Refresh your local PocketHost CLI login. Do not put tokens or admin passwords in source or client environment variables.
-3. From **`backend/`**, link and deploy only the backend files:
+1. Back up the instance before deploying. The backend tests have been run against PocketBase 0.40.6 and the hosted instance's 0.42.3.
+2. With the PocketHost 5.x CLI, link and sign in from **`backend/`** if needed. Do not put tokens or admin passwords in source or client environment variables.
+3. Inspect the remote files and deployment set before deploying:
 
    ```sh
    cd backend
-   pockethost link babysteps
-   pockethost deploy babysteps --no-node-modules
+   pockethost link https://babysteps.pockethost.io
+   pockethost pull --dry-run
+   pockethost deploy --dry-run --no-node-modules
+   pockethost deploy --no-node-modules --restart
    ```
 
-   Inspect the deploy set before confirming any deletions. The backend directory deliberately contains only `pb_migrations/` and `pb_hooks/`, not frontend dependencies or private databases. Restart the instance after deploying migrations/hooks using its dashboard or the CLI supported by your installed version.
+   The deploy set contains the backend migrations and hooks, not frontend dependencies or private databases. Review any proposed remote changes or deletions before proceeding.
 
 4. Configure PocketBase's application URL, SMTP, sender address, password-reset/verification templates, rate limiting, backups and production CORS origins in the admin dashboard. Reset/verification emails cannot be delivered by an unconfigured local SMTP service.
 5. Build the frontend for the hosted backend and deploy `dist/` to an HTTPS static host:

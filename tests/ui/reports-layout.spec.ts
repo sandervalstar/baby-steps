@@ -1,0 +1,128 @@
+import { test, expect, dateInput, navigate, dismiss, synced } from './fixtures';
+
+test('comprehensive 31-day data: exact averages, stacks, missing days, static charts and all periods', async ({ richApp: app }) => {
+  await navigate(app, 'Reports');
+  await expect(app.locator('.average-card.bottles strong')).toHaveText('630 ml');
+  await expect(app.locator('.average-card.feeds strong')).toHaveText('9 feeds');
+  await expect(app.locator('.average-card.diapers strong')).toHaveText('5 changes');
+  await expect(app.locator('.average-card.sleep strong')).toHaveText('7.29 h');
+  await expect(app.locator('.average-card.tummy strong')).toHaveText('13.71 min');
+  await expect(app.locator('.average-card.feeds')).toContainText('105 ml / bottle feed');
+  await expect(app.locator('.average-card.diapers')).toContainText('4 wet · 3 dirty / day');
+  await app.locator('.average-card.feeds').click();
+  await expect(app.locator('.bars .day-bar')).toHaveCount(8);
+  const feedStacks = await app.locator('.day-bar').evaluateAll(bars => bars.slice(0, 7).map(bar => ({
+    milk: (bar.querySelector('.segment.milk') as HTMLElement).style.height,
+    solids: (bar.querySelector('.segment.solids') as HTMLElement).style.height,
+    label: bar.getAttribute('aria-label'),
+  })));
+  for (const bar of feedStacks) {
+    expect(parseFloat(bar.milk)).toBeCloseTo(7 / 9 * 100);
+    expect(parseFloat(bar.solids)).toBeCloseTo(2 / 9 * 100);
+    expect(bar.label).toContain('Milk: 7, Solids: 2');
+  }
+  await app.locator('.average-card.diapers').click();
+  for (const category of ['wet', 'dirty', 'mixed']) await expect(app.locator(`.segment.${category}`)).toHaveCount(8);
+  const first = app.locator('.day-bar').first();
+  await expect(first).toHaveAttribute('aria-label', /Wet only: 2, Dirty only: 1, Mixed: 2/);
+  await expect(first.locator('.segment.wet')).toHaveAttribute('style', 'height: 40%;');
+  await expect(first.locator('.segment.dirty')).toHaveAttribute('style', 'height: 20%;');
+  await expect(first.locator('.segment.mixed')).toHaveAttribute('style', 'height: 40%;');
+  for (const name of ['bottles', 'sleep', 'tummy']) {
+    await app.locator(`.average-card.${name}`).click();
+    await expect(app.locator('.bar-track')).toHaveCount(8);
+  }
+  await app.getByRole('button', { name: '30 days', exact: true }).click();
+  await app.locator('.average-card.bottles').click();
+  await expect(app.locator('.day-bar')).toHaveCount(31);
+  await expect(app.locator('.day-bar[aria-label*="No logs"]')).toHaveCount(3);
+  await expect(app.locator('.average-card.bottles strong')).toHaveText('640 ml');
+  await expect(app.locator('.average-card.feeds')).toContainText('106.67 ml / bottle feed');
+  expect(await app.locator('.bar-value').evaluateAll(labels => labels.filter(e => e.textContent?.trim()).length)).toBe(5);
+  await expect(app.locator('.bars button')).toHaveCount(0);
+  await expect(app.locator('table')).toHaveCount(0);
+  await app.getByText('How averages are calculated', { exact: true }).click();
+  await expect(app.getByText(/Only completed calendar days/)).toBeVisible();
+  await app.getByRole('button', { name: 'Today', exact: true }).click();
+  await expect(app.locator('.day-bar')).toHaveCount(1);
+  await expect(app.locator('.average-card strong')).toHaveText(['—', '—', '—', '—', '—']);
+});
+
+test('weighted milk-per-bottle and midnight sleep/tummy splits exclude today and non-tummy activity', async ({ app, account }) => {
+  const at = (days: number, hour: number, minute = 0) => {
+    const time = new Date(dateInput(days, hour)); time.setMinutes(minute); return time.toISOString();
+  };
+  for (const entry of [
+    { kind: 'bottle', time: at(1, 10), amountMl: 100, category: 'Formula' },
+    { kind: 'bottle', time: at(2, 10), amountMl: 200, category: 'Breast milk' },
+    { kind: 'bottle', time: at(2, 12), amountMl: 300, category: 'Breast milk' },
+    { kind: 'bottle', time: new Date().toISOString(), amountMl: 1000, category: 'Formula' },
+    { kind: 'sleep', time: at(1, 23), durationMs: 7200000 },
+    { kind: 'tummy', time: at(1, 23, 50), durationMs: 1200000 },
+    { kind: 'activity', time: at(2, 10), durationMs: 5400000, title: 'Play is not tummy time', category: 'Play' },
+  ]) await account.pb.collection('entries').create({ baby: account.baby, author: account.user, ...entry });
+  await synced(app);
+  await navigate(app, 'Reports');
+  await expect(app.locator('.average-card.bottles strong')).toHaveText('300 ml');
+  await expect(app.locator('.average-card.feeds')).toContainText('200 ml / bottle feed');
+  await expect(app.locator('.average-card.sleep strong')).toHaveText('1 h');
+  await expect(app.locator('.average-card.tummy strong')).toHaveText('10 min');
+  await app.locator('.average-card.sleep').click();
+  await expect(app.locator('.day-bar').nth(6)).toHaveAttribute('aria-label', /1 h/);
+  const elapsedToday = Math.min(3600000, Date.now() - new Date(dateInput(0, 0)).getTime());
+  const hours = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(elapsedToday / 3600000);
+  await expect(app.locator('.day-bar').last()).toHaveAttribute('aria-label', new RegExp(`${hours} h`));
+  await app.locator('.average-card.tummy').click();
+  await expect(app.locator('.day-bar').nth(6)).toHaveAttribute('aria-label', /10 min/);
+  await expect(app.locator('.day-bar').nth(5)).toHaveAttribute('aria-label', /No logs/);
+});
+
+test('empty reports and backdated bottles change only the completed-day average', async ({ app }) => {
+  await navigate(app, 'Reports');
+  await expect(app.locator('.average-card strong')).toHaveText(['—', '—', '—', '—', '—']);
+  await navigate(app, 'Home');
+  await app.locator('.feed-card').getByRole('button', { name: 'Log earlier', exact: true }).click();
+  await app.locator('.dialog').getByRole('button', { name: 'Bottle feed', exact: true }).click();
+  await app.locator('.dialog').getByLabel('When', { exact: true }).fill(dateInput(1));
+  await app.locator('.dialog').getByLabel('Amount (ml)', { exact: true }).fill('100');
+  await app.locator('.dialog').getByRole('button', { name: 'Save record', exact: true }).click(); await synced(app);
+  await navigate(app, 'Reports');
+  await expect(app.locator('.average-card.bottles strong')).toHaveText('100 ml');
+  await navigate(app, 'Home');
+  await app.getByRole('button', { name: 'Save 90 ml feed', exact: true }).click(); await synced(app);
+  await navigate(app, 'Reports');
+  await expect(app.locator('.average-card.bottles strong')).toHaveText('100 ml');
+});
+
+test('responsive light/dark layouts, primary target size, chart label collisions and keyboard dialog', async ({ richApp: app }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await app.emulateMedia({ colorScheme: theme });
+    for (const size of [{ width: 320, height: 568 }, { width: 375, height: 667 }, { width: 390, height: 844 }, { width: 1024, height: 768 }, { width: 1440, height: 900 }]) {
+      await app.setViewportSize(size); await navigate(app, 'Home');
+      await app.locator('ion-content').first().evaluate(e => (e as HTMLElement & { scrollToTop: (duration: number) => Promise<void> }).scrollToTop(0));
+      expect(await app.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const targets = await app.locator('.diaper-actions ion-button,.feed-card .primary').evaluateAll(buttons => buttons.map(b => {
+        const r = b.getBoundingClientRect(); return { width: r.width, height: r.height, clipped: b.scrollWidth > b.clientWidth };
+      }));
+      for (const r of targets) { expect(r.width).toBeGreaterThanOrEqual(44); expect(r.height).toBeGreaterThanOrEqual(44); expect(r.clipped).toBe(false); }
+      if (size.width < 900) {
+        const clearance = await app.evaluate(() => document.querySelector('.bottom-nav')!.getBoundingClientRect().top - document.querySelector('.diaper-card')!.getBoundingClientRect().bottom);
+        expect(clearance).toBeGreaterThanOrEqual(0);
+      }
+      await navigate(app, 'Reports');
+      await app.getByRole('button', { name: '30 days', exact: true }).click();
+      for (const metric of ['bottles', 'feeds', 'diapers', 'sleep', 'tummy']) {
+        await app.locator(`.average-card.${metric}`).click();
+        const labels = await app.locator('.bar-value').evaluateAll(elements => elements.filter(e => e.textContent?.trim()).map(e => ({ left: e.getBoundingClientRect().left, right: e.getBoundingClientRect().right })));
+        for (let i = 1; i < labels.length; i++) expect(labels[i].left).toBeGreaterThanOrEqual(labels[i - 1].right);
+      }
+      expect(await app.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  }
+  await app.setViewportSize({ width: 390, height: 844 }); await navigate(app, 'Home'); await dismiss(app);
+  await app.getByRole('button', { name: 'Switch', exact: true }).click();
+  await expect(app.getByRole('dialog')).toBeVisible();
+  await app.keyboard.press('Escape');
+  await expect(app.getByRole('dialog')).not.toBeVisible();
+  await expect(app.getByRole('button', { name: 'Switch', exact: true })).toBeFocused();
+});

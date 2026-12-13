@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Baby log — Night-friendly concept</title>
+  <script>
+    const systemAppearance = matchMedia('(prefers-color-scheme: dark)');
+    let appearance = 'system';
+    function updateAppearance() {
+      const dark = appearance === 'dark' || (appearance === 'system' && systemAppearance.matches);
+      document.documentElement.dataset.appearance = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#151918' : '#f5f4ef';
+    }
+    updateAppearance();
+    systemAppearance.addEventListener('change', updateAppearance);
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f4ef;
+      --surface: #fffefa;
+      --raised: #eeeee7;
+      --text: #232e2a;
+      --secondary: #56635c;
+      --line: #d7dcd3;
+      --feed: #78501b;
+      --feed-soft: #f1e4ce;
+      --feed-button: #805823;
+      --feed-button-text: #fffaf0;
+      --diaper: #3a6559;
+      --diaper-soft: #e8eee8;
+      --focus: #567969;
+      --error: #9a3426;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+    :root[data-appearance="dark"] {
+      color-scheme: dark;
+      --page: #151918;
+      --surface: #1e2421;
+      --raised: #2b332d;
+      --text: #dfdfd2;
+      --secondary: #a7b3a7;
+      --line: #414b40;
+      --feed: #d7b77e;
+      --feed-soft: #373020;
+      --feed-button: #c4a26a;
+      --feed-button-text: #211b12;
+      --diaper: #adc8b8;
+      --diaper-soft: #28382f;
+      --focus: #c4d5b8;
+      --error: #ecb09a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--text); -webkit-font-smoothing: antialiased; }
+    button, input { font: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    button:disabled { cursor: default; opacity: .5; }
+    button, input { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+    button { border: 0; }
+    h1, h2, h3, p { margin: 0; }
+    svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    [hidden] { display: none !important; }
+    .symbols { width: 0; height: 0; position: absolute; overflow: hidden; }
+    .app { max-width: 484px; margin: auto; padding: max(28px, env(safe-area-inset-top)) 20px 34px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 27px; }
+    h1 { font-size: 28px; letter-spacing: -.8px; font-weight: 650; }
+    .header p { color: var(--secondary); font-size: 16px; margin-top: 6px; }
+    .icon-button { min-width: 48px; min-height: 48px; display: inline-grid; place-items: center; background: transparent; border-radius: 50%; }
+    .icon-button:hover { background: var(--raised); }
+    .card { border: 1px solid var(--line); background: var(--surface); border-radius: 22px; padding: 21px; }
+    .card + .card { margin-top: 17px; }
+    .card-title { display: flex; align-items: center; gap: 10px; }
+    .card-title svg { color: var(--feed); width: 22px; height: 22px; }
+    h2 { font-size: 22px; letter-spacing: -.4px; font-weight: 600; }
+    .last-event { font-size: 16px; color: var(--secondary); margin-top: 8px; line-height: 1.5; }
+    .last-event strong { font-weight: 600; color: var(--text); }
+    .amount-label { display: block; font-size: 16px; color: var(--secondary); margin-top: 25px; }
+    .amount-row { display: flex; align-items: center; gap: 14px; margin: 7px 0 15px; }
+    .amount-input-wrap { flex: 1; min-width: 0; }
+    .amount-input {
+      width: 100%; background: transparent; border: 0; border-bottom: 2px solid var(--line); border-radius: 0;
+      font-size: 60px; line-height: 1.25; letter-spacing: -2px; padding: 0 0 5px;
+      font-weight: 500; font-variant-numeric: tabular-nums;
+    }
+    .amount-input::placeholder { color: var(--secondary); opacity: .65; }
+    .amount-input:focus { border-bottom-color: var(--feed); outline-offset: 3px; }
+    .units { display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: var(--page); }
+    .units button { min-width: 55px; min-height: 48px; padding: 8px; border-radius: 9px; font-size: 17px; background: transparent; color: var(--secondary); }
+    .units button[aria-pressed="true"] { background: var(--feed-soft); color: var(--feed); font-weight: 650; }
+    .presets { display: flex; gap: 10px; margin-bottom: 19px; }
+    .presets button { flex: 1; min-height: 48px; padding: 10px 6px; border-radius: 11px; border: 1px solid var(--line); background: transparent; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .presets button[aria-pressed="true"] { border-color: var(--feed); background: var(--feed-soft); color: var(--feed); }
+    .save-feed { min-height: 58px; width: 100%; border-radius: 13px; background: var(--feed-button); color: var(--feed-button-text); font-size: 19px; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .save-feed svg { width: 22px; height: 22px; }
+    .error { color: var(--error); font-size: 16px; margin: 0 0 15px; line-height: 1.5; }
+    .diaper-card .card-title svg { color: var(--diaper); }
+    .diaper-actions { display: flex; gap: 10px; margin-top: 22px; }
+    .diaper-actions button { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; min-height: 98px; border-radius: 14px; background: var(--diaper-soft); color: var(--diaper); border: 1px solid var(--line); font-size: 18px; font-weight: 550; }
+    .diaper-actions button:hover { border-color: var(--diaper); }
+    .diaper-actions svg { width: 26px; height: 26px; }
+    .both-icon { display: flex; gap: 2px; }
+    .both-icon svg { width: 22px; }
+    .tap-hint { font-size: 15px; color: var(--secondary); text-align: center; margin-top: 15px; line-height: 1.5; }
+    .history-link { width: 100%; min-height: 56px; padding: 17px 3px; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; background: transparent; margin-top: 10px; }
+    .history-link svg { width: 20px; height: 20px; }
+    .preview-note { text-align: center; color: var(--secondary); font-size: 14px; line-height: 1.7; margin-top: 5px; }
+    dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line); width: 484px; max-width: calc(100% - 24px); max-height: 86dvh; padding: 24px; border-radius: 22px; box-shadow: 0 24px 80px #0003; overflow-y: auto; }
+    dialog::backdrop { background: #080d0abd; }
+    .dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
+    .dialog-heading h2 { font-size: 24px; }
+    .dialog-heading .icon-button { margin-right: -10px; }
+    .dialog-description { font-size: 16px; color: var(--secondary); line-height: 1.6; margin-bottom: 22px; }
+    .theme-options { border: 0; padding: 0; margin: 0; }
+    .theme-options legend { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
+    .theme-options label { min-height: 58px; display: flex; align-items: center; gap: 13px; padding: 15px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; font-size: 17px; cursor: pointer; }
+    .theme-options label:has(:checked) { background: var(--diaper-soft); border-color: var(--diaper); }
+    .theme-options input { width: 20px; height: 20px; accent-color: var(--diaper); margin: 0; }
+    .theme-options small { font-size: 15px; color: var(--secondary); margin-left: auto; }
+    .dialog-note { font-size: 15px; line-height: 1.6; color: var(--secondary); margin-top: 22px; }
+    .feeding-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .switch-feeding { min-height: 48px; padding: 8px 0 8px 12px; background: transparent; color: var(--secondary); font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+    .feeding-header + .last-event { margin-top: 0; }
+    .feeding-default { margin-top: 25px; }
+    .mode-choice { display: flex; align-items: center; gap: 14px; background: var(--raised); border: 1px solid var(--line); border-radius: 13px; width: 100%; padding: 18px; min-height: 65px; font-size: 18px; margin-bottom: 12px; text-align: left; }
+    .mode-choice[aria-pressed="true"] { border-color: var(--feed); background: var(--feed-soft); color: var(--feed); }
+    .breast-clock { display: block; text-align: center; font-size: 58px; font-weight: 500; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin: 20px 0 14px; }
+    .breast-sides { display: flex; gap: 12px; margin-bottom: 18px; }
+    .breast-sides button { flex: 1; background: transparent; border: 1px solid var(--line); border-radius: 12px; min-height: 64px; padding: 10px; font-size: 18px; }
+    .breast-sides button[aria-pressed="true"] { background: var(--feed-soft); color: var(--feed); border-color: var(--feed); }
+    .breast-sides small { display: block; font-size: 15px; color: var(--secondary); margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .secondary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+    .secondary-action { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; text-align: left; min-height: 120px; padding: 18px; border: 1px solid var(--line); background: var(--surface); border-radius: 17px; }
+    .secondary-action strong { font-size: 19px; font-weight: 600; }
+    .secondary-action > span { display: flex; gap: 9px; align-items: center; }
+    .secondary-action small { font-size: 16px; color: var(--secondary); line-height: 1.4; }
+    .secondary-action[aria-pressed="true"] { border-color: var(--diaper); background: var(--diaper-soft); }
+    .app { padding-bottom: 115px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 484px; display: flex; padding: 7px 12px max(7px, env(safe-area-inset-bottom)); background: var(--page); border-top: 1px solid var(--line); z-index: 10; }
+    .bottom-nav button { flex: 1; min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: transparent; font-size: 15px; color: var(--secondary); border-radius: 12px; }
+    .bottom-nav button[aria-current="page"] { color: var(--text); background: var(--raised); font-weight: 600; }
+    .bottom-nav svg { width: 21px; height: 21px; }
+    .more-intro { font-size: 17px; color: var(--secondary); line-height: 1.6; margin-bottom: 27px; }
+    .feature-group { margin-bottom: 27px; }
+    .feature-group h2 { font-size: 17px; color: var(--secondary); margin-bottom: 10px; }
+    .feature-list { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
+    .feature-list button { width: 100%; min-height: 65px; padding: 15px 17px; display: flex; align-items: center; gap: 13px; text-align: left; background: transparent; border-bottom: 1px solid var(--line); font-size: 18px; }
+    .feature-list button:last-child { border-bottom: 0; }
+    .feature-list button > svg:first-child { color: var(--secondary); width: 22px; }
+    .feature-list button > svg:last-child { margin-left: auto; width: 18px; }
+    .feature-list button span small { display: block; font-size: 15px; color: var(--secondary); margin-top: 5px; line-height: 1.4; }
+    .detail-form label { display: block; font-size: 17px; margin-bottom: 20px; }
+    .detail-form input, .detail-form select, .detail-form textarea, .bottle-details select, .bottle-details textarea { width: 100%; min-height: 52px; border: 1px solid var(--line); background: var(--page); color: var(--text); font: inherit; font-size: 18px; padding: 13px; border-radius: 9px; margin-top: 9px; }
+    .detail-form textarea, .bottle-details textarea { resize: vertical; line-height: 1.5; }
+    .bottle-details { margin-top: 10px; }
+    .bottle-details summary { padding: 14px 0 2px; min-height: 48px; color: var(--secondary); font-size: 16px; cursor: pointer; }
+    .bottle-details label { display: block; font-size: 16px; margin: 15px 0; }
+    .report-totals { display: grid; gap: 12px; }
+    .report-totals p { display: flex; justify-content: space-between; gap: 15px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 17px; }
+    .report-totals strong { font-size: 20px; }
+    .report-period { display: flex; gap: 7px; margin-bottom: 22px; }
+    .report-period button { flex: 1; min-height: 48px; background: var(--raised); border-radius: 8px; font-size: 16px; }
+    .report-period button[aria-pressed="true"] { background: var(--diaper-soft); outline: 1px solid var(--diaper); }
+    .report-section { margin: 25px 0; }
+    .report-section h3 { font-size: 20px; margin-bottom: 13px; }
+    .report-totals p { background: var(--surface); align-items: baseline; }
+    .report-totals strong { text-align: right; white-space: nowrap; }
+    .report-summary-note { font-size: 16px; line-height: 1.6; color: var(--secondary); margin: 13px 0; }
+    .report-record { background: var(--surface); padding: 16px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; }
+    .report-record strong { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+    .report-record p { font-size: 16px; color: var(--secondary); line-height: 1.6; margin-top: 7px; overflow-wrap: anywhere; }
+    .average-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+    .average-card { padding: 16px; min-height: 138px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; }
+    .average-card[aria-pressed="true"] { background: var(--diaper-soft); border-color: var(--diaper); }
+    .average-card span, .average-card small { display: block; font-size: 15px; color: var(--secondary); line-height: 1.5; }
+    .average-card strong { display: block; font-size: 28px; margin: 10px 0 5px; font-weight: 600; }
+    .daily-chart { background: var(--surface); border: 1px solid var(--line); padding: 18px 14px; border-radius: 17px; }
+    .daily-chart h3 { font-size: 20px; margin-bottom: 8px; }
+    .chart-scroll { overflow-x: auto; margin-top: 16px; }
+    .daily-bars { display: flex; gap: 4px; align-items: stretch; min-width: 100%; width: max-content; padding: 8px 0; }
+    .day-bar { width: 48px; flex: 1 0 48px; max-width: 70px; padding: 0 3px; background: transparent; text-align: center; border-radius: 8px; }
+    .day-bar[aria-pressed="true"] { background: var(--raised); outline: 1px solid var(--diaper); }
+    .bar-track { height: 160px; display: flex; align-items: flex-end; justify-content: center; background: repeating-linear-gradient(to top, var(--line) 0, var(--line) 1px, transparent 1px, transparent 40px); }
+    .day-fill { width: 65%; min-height: 3px; background: var(--diaper); border-radius: 6px 6px 0 0; }
+    .day-fill.partial { opacity: .55; }
+    .day-value { display: block; font-size: 15px; min-height: 26px; font-variant-numeric: tabular-nums; }
+    .day-date { display: block; font-size: 15px; line-height: 1.5; margin-top: 9px; }
+    .day-missing { color: var(--secondary); font-size: 20px; padding-bottom: 6px; }
+    .chart-day-detail { font-size: 16px; line-height: 1.6; padding-top: 15px; border-top: 1px solid var(--line); margin-top: 12px; }
+    .daily-data { margin-top: 16px; }
+    .daily-data summary { min-height: 48px; padding: 14px 0; font-size: 16px; cursor: pointer; }
+    .daily-data table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .daily-data th, .daily-data td { padding: 12px 5px; border-bottom: 1px solid var(--line); text-align: left; }
+    #reports-view h2 { font-size: 22px; }
+    #reports-view > .report-summary-note { font-size: 14px; margin: 6px 0 16px; }
+    #header-report-period { margin: 0; gap: 3px; padding: 3px; background: var(--raised); border-radius: 9px; }
+    #header-report-period button { min-height: 34px; font-size: 13px; padding: 6px 9px; white-space: nowrap; }
+    .header:has(#header-report-period:not([hidden])) { gap: 8px; }
+    .header:has(#header-report-period:not([hidden])) h1 { font-size: 24px; }
+    .report-range { font-size: 13px; color: var(--secondary); line-height: 1.5; margin: 10px 0 14px; }
+    #reports-view .average-grid { margin: 0 0 12px; gap: 8px; }
+    #reports-view .average-card { min-height: 88px; padding: 10px 11px; border-radius: 11px; min-width: 0; }
+    #reports-view .average-card span { font-size: 13px; }
+    #reports-view .average-card strong { font-size: 25px; margin: 5px 0 2px; line-height: 1.2; }
+    #reports-view .average-card small { font-size: 12px; }
+    #reports-view .average-card .average-window { white-space: nowrap; font-size: 11px; }
+    #reports-view .daily-chart { padding: 14px 12px; border-radius: 12px; }
+    #reports-view .daily-chart h3 { font-size: 17px; margin: 0; }
+    #reports-view .daily-chart .report-summary-note { font-size: 12px; margin: 6px 0; }
+    #reports-view .chart-scroll { margin-top: 10px; overflow: visible; }
+    #reports-view .daily-bars { display: grid; grid-template-columns: repeat(var(--day-count), minmax(0, 1fr)); width: 100%; min-width: 0; gap: 3px; }
+    #reports-view .day-bar { width: 100%; max-width: none; min-width: 0; padding: 0; }
+    #reports-view .bar-track { height: 115px; }
+    #reports-view .day-value { font-size: 12px; min-height: 22px; }
+    #reports-view .day-date { font-size: 12px; margin-top: 6px; white-space: nowrap; }
+    #reports-view .daily-bars.month { gap: 1px; }
+    #reports-view .daily-bars.month .day-date { width: 24px; margin-left: calc((100% - 24px) / 2); }
+    #reports-view .daily-bars.month .day-bar:first-child .day-date { margin-left: 0; text-align: left; }
+    #reports-view .daily-bars.month .day-bar:last-child .day-date { margin-left: calc(100% - 24px); text-align: right; }
+    #reports-view .daily-bars.month .day-missing { font-size: 10px; }
+    #reports-view .chart-day-detail { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 8px; padding-top: 10px; }
+    #reports-view .daily-data { margin: 4px 0 0; }
+    #reports-view .daily-data summary { font-size: 13px; min-height: 32px; padding: 8px 0; }
+    #reports-view .daily-data table { font-size: 13px; }
+    #reports-view .daily-data th, #reports-view .daily-data td { padding: 8px 4px; }
+    #reports-view .report-section { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); min-width: 0; }
+    #reports-view .report-section h3 { font-size: 16px; margin-bottom: 8px; }
+    #reports-view .report-totals { gap: 0; }
+    #reports-view .report-totals p { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 13px; padding: 8px 0; gap: 8px; }
+    #reports-view .report-totals p:last-child { border-bottom: 0; }
+    #reports-view .report-totals strong { font-size: 14px; }
+    #reports-view .report-totals span { line-height: 1.4; }
+    #reports-view .report-health { margin: 16px 0 12px; }
+    #reports-view .report-health .report-summary-note { font-size: 13px; margin: 0; }
+    #reports-view .report-record { padding: 9px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; background: transparent; }
+    #reports-view .report-record:last-child { border-bottom: 0; }
+    #reports-view .report-record strong { font-size: 14px; }
+    #reports-view .report-record p { font-size: 13px; margin-top: 4px; }
+    .report-methodology { font-size: 13px; color: var(--secondary); line-height: 1.6; }
+    .report-methodology summary { cursor: pointer; min-height: 34px; padding: 7px 0; }
+    .report-methodology p { margin: 8px 0; }
+    .report-coverage { font-size: 12px; color: var(--secondary); margin: 10px 0; line-height: 1.5; }
+    @media (max-width: 359px) {
+      #header-report-period button { padding: 6px; }
+      .header:has(#header-report-period:not([hidden])) h1 { font-size: 22px; }
+      #reports-view .average-card .average-window { font-size: 10px; }
+    }
+    .history-edit { display: block; min-height: 48px; padding: 12px 0; background: transparent; font-size: 16px; color: var(--secondary); text-decoration: underline; }
+    .history-photo { max-width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; margin-top: 12px; }
+    .logs-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .logs-toolbar button { min-width: 34px; min-height: 34px; background: var(--raised); border-radius: 7px; padding: 5px; display: grid; place-items: center; }
+    .logs-toolbar input { min-width: 0; flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 7px; font: inherit; font-size: 14px; padding: 7px; color: var(--text); }
+    .logs-count { font-size: 13px; color: var(--secondary); margin-bottom: 10px; }
+    .log-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; overflow: hidden; }
+    .log-list li + li { border-top: 1px solid var(--line); }
+    .log-row { width: 100%; min-height: 38px; display: flex; align-items: center; text-align: left; gap: 8px; padding: 6px 9px; background: transparent; }
+    .log-row:hover { background: var(--raised); }
+    .log-row > svg { width: 17px; height: 17px; color: var(--feed); }
+    .log-row.diaper > svg { color: var(--diaper); }
+    .log-row time { width: 61px; flex-shrink: 0; font-size: 12px; color: var(--secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .log-copy { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+    .log-copy strong { font-size: 14px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .log-copy small { font-size: 12px; color: var(--secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .logs-empty { font-size: 15px; color: var(--secondary); padding: 24px 12px; text-align: center; }
+    .app:has(#home-view:not([hidden])) { padding-top: max(12px, env(safe-area-inset-top)); }
+    .app:has(#home-view:not([hidden])) .header { margin-bottom: 8px; }
+    #home-view .card { padding: 12px 16px; border-radius: 17px; }
+    #home-view .card + .card { margin-top: 12px; }
+    #home-view .feeding-header { min-height: 32px; }
+    #home-view .switch-feeding { min-height: 32px; padding: 4px 0 4px 12px; }
+    #home-view .amount-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+    #home-view .amount-row { margin: 4px 0 8px; }
+    #home-view .amount-input { font-size: 46px; padding-bottom: 0; }
+    #home-view .presets { margin-bottom: 8px; }
+    #home-view .save-feed { min-height: 52px; }
+    #home-view .bottle-details { margin-top: 4px; }
+    #home-view .bottle-details summary { min-height: 32px; padding: 7px 0 0; }
+    #home-view .diaper-card .last-event { margin-top: 4px; }
+    #home-view .diaper-actions { margin-top: 10px; }
+    #home-view .diaper-actions button { min-height: 64px; gap: 5px; }
+    #home-view .diaper-actions svg { width: 22px; height: 22px; }
+    #home-view .diaper-card .tap-hint { margin-top: 3px; }
+    @media (max-height: 620px) {
+      .app:has(#home-view:not([hidden])) { padding-top: max(8px, env(safe-area-inset-top)); }
+      .app:has(#home-view:not([hidden])) .header h1 { font-size: 24px; }
+      .app:has(#home-view:not([hidden])) .header { margin-bottom: 2px; }
+      #home-view .card { padding: 8px 12px; }
+      #home-view .card + .card { margin-top: 8px; }
+      #home-view .presets { margin-bottom: 4px; }
+      #home-view .presets button { min-height: 44px; padding: 8px 6px; }
+      #home-view .save-feed { min-height: 48px; }
+      #home-view .bottle-details summary { min-height: 28px; padding-top: 4px; }
+      #home-view .diaper-actions { margin-top: 6px; }
+      #home-view .diaper-actions button { flex-direction: row; min-height: 48px; gap: 5px; font-size: 16px; }
+      #home-view .diaper-actions svg { width: 18px; height: 18px; }
+      #home-view .diaper-card .tap-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+    }
+    @media (min-width: 700px) { .app { padding-bottom: 115px; } }
+    .history-day { font-size: 16px; font-weight: 600; color: var(--secondary); padding: 10px 0 6px; }
+    .history-row { padding: 20px 0; display: flex; align-items: flex-start; gap: 13px; border-bottom: 1px solid var(--line); }
+    .history-row > svg { color: var(--feed); width: 22px; height: 22px; margin-top: 2px; }
+    .history-row.diaper > svg { color: var(--diaper); }
+    .history-row > div { flex: 1; }
+    .history-row strong { display: block; font-size: 18px; font-weight: 550; line-height: 1.4; }
+    .history-row small { display: block; font-size: 16px; color: var(--secondary); line-height: 1.5; margin-top: 5px; }
+    .history-row time { color: var(--secondary); font-size: 15px; margin-top: 3px; white-space: nowrap; }
+    .snackbar { position: fixed; bottom: calc(86px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 460px; padding: 10px 12px 10px 17px; display: flex; align-items: center; gap: 9px; background: var(--text); color: var(--page); border-radius: 15px; box-shadow: 0 8px 30px #0003; z-index: 20; }
+    .snackbar p { flex: 1; font-size: 16px; font-weight: 500; line-height: 1.5; }
+    .snackbar > svg { width: 20px; height: 20px; }
+    .snackbar button { min-height: 48px; padding: 10px; background: transparent; color: inherit; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (min-width: 700px) { .app { padding-top: 48px; padding-bottom: 115px; } }
+    @media (max-width: 359px) {
+      .app { padding-left: 14px; padding-right: 14px; }
+      .card { padding: 17px; }
+      .amount-input { font-size: 54px; }
+      .units button { min-width: 48px; }
+      .amount-row { gap: 10px; }
+      .diaper-actions { gap: 8px; }
+      .history-row { gap: 9px; }
+      .history-row time { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bottle" viewBox="0 0 24 24"><path d="M10 3V1h4v2m-5 0h6v4H9Zm0 4c0 3-3 3-3 6v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7c0-3-3-3-3-6M6 13h5m-5 4h3"/></symbol>
+    <symbol id="diaper" viewBox="0 0 24 24"><path d="M3 5h18l-2 12-7 4-7-4ZM3 9h18M4 12c4 0 7 3 8 8m8-8c-4 0-7 3-8 8"/></symbol>
+    <symbol id="drop" viewBox="0 0 24 24"><path d="M12 3C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-12Z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="dirty" viewBox="0 0 24 24"><path d="M8 9c-2-2 2-3 2-6 4 1 5 3 4 6 5-1 6 4 3 5 5 1 4 6 0 6H7c-5 0-6-5-2-6-3-2-1-6 3-5Z"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--page)"/><circle cx="16" cy="12" r="2" fill="var(--page)"/><circle cx="9" cy="18" r="2" fill="var(--page)"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11Z"/></symbol>
+    <symbol id="activity" viewBox="0 0 24 24"><circle cx="16" cy="5" r="2"/><path d="m6 11 6-3 3 5h5m-8-5-3 9-5 3m6-7 5 4v4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="chart" viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-4m5 4V6m5 9v-5"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20 4 12C-2 4 9 0 12 7c3-7 14-3 8 5Z"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v11H3Zm6 11v-8h6v8"/></symbol>
+    <symbol id="more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  </svg>
+  <main class="app">
+    <header class="header">
+      <div><h1 id="page-heading">Baby log</h1><p>Oliver <span aria-hidden="true">·</span> 12 weeks old</p></div>
+      <div id="header-report-period" class="report-period" role="group" aria-label="Report period" hidden>
+        <button data-period="day" aria-pressed="false">Today</button>
+        <button data-period="week" aria-pressed="true">7 days</button>
+        <button data-period="month" aria-pressed="false">30 days</button>
+      </div>
+      <button class="icon-button" id="open-settings" aria-label="Appearance and about this preview"><svg aria-hidden="true"><use href="#settings"/></svg></button>
+    </header>
+
+    <div id="home-view">
+    <section class="card" aria-labelledby="feed-title">
+      <div class="feeding-header"><div class="card-title"><svg aria-hidden="true"><use id="feed-icon" href="#bottle"/></svg><h2 id="feed-title">Bottle feed</h2></div><button class="switch-feeding" id="switch-feeding" aria-label="Switch feeding type">Switch</button></div>
+      <p class="last-event" id="last-feed"></p>
+      <form id="feed-form" novalidate>
+        <label class="amount-label" for="amount">Amount</label>
+        <div class="amount-row">
+          <div class="amount-input-wrap">
+            <input id="amount" class="amount-input" type="text" inputmode="decimal" value="90" autocomplete="off" maxlength="7" aria-describedby="amount-unit" required>
+            <span class="sr-only" id="amount-unit">milliliters</span>
+          </div>
+          <div class="units" role="group" aria-label="Bottle volume unit">
+            <button type="button" data-unit="ml" aria-pressed="true">ml</button>
+            <button type="button" data-unit="oz" aria-label="US fluid ounces" aria-pressed="false">fl oz</button>
+          </div>
+        </div>
+        <div class="presets" role="group" aria-label="Quick amounts" id="presets"></div>
+        <p class="error" id="amount-error" role="alert" hidden></p>
+        <button class="save-feed" type="submit"><svg aria-hidden="true"><use href="#check"/></svg><span id="save-label">Save 90 ml feed</span></button>
+        <details class="bottle-details"><summary>Milk type &amp; notes</summary><label>Milk type<select id="bottle-milk"><option>Breast milk</option><option>Formula</option></select></label><label>Notes<textarea id="bottle-note" rows="2" maxlength="500"></textarea></label></details>
+      </form>
+      <div id="breast-controls" hidden>
+        <output class="breast-clock" id="breast-clock" role="timer" aria-live="off" aria-label="Feeding duration">00:00</output>
+        <div class="breast-sides" role="group" aria-label="Feeding side">
+          <button data-side="left" aria-pressed="true">Left<small id="left-time">0:00</small></button>
+          <button data-side="right" aria-pressed="false">Right<small id="right-time">0:00</small></button>
+        </div>
+        <button class="save-feed" id="breast-action">Start left side</button>
+        <p class="tap-hint" id="breast-hint">Choose a side, then start.</p>
+      </div>
+    </section>
+
+    <section class="card diaper-card" aria-labelledby="diaper-title">
+      <div class="card-title"><svg aria-hidden="true"><use href="#diaper"/></svg><h2 id="diaper-title">Diaper change</h2></div>
+      <p class="last-event" id="last-diaper"></p>
+      <div class="diaper-actions" role="group" aria-label="Save a diaper change now">
+        <button data-diaper="Wet" aria-label="Log wet diaper"><svg aria-hidden="true"><use href="#drop"/></svg>Wet</button>
+        <button data-diaper="Dirty" aria-label="Log dirty diaper"><svg aria-hidden="true"><use href="#dirty"/></svg>Dirty</button>
+        <button data-diaper="Both" aria-label="Log wet and dirty diaper"><span class="both-icon" aria-hidden="true"><svg><use href="#drop"/></svg><svg><use href="#dirty"/></svg></span>Both</button>
+      </div>
+      <p class="tap-hint">One tap to save. You can undo.</p>
+    </section>
+
+    <div class="secondary-actions" aria-label="Sleep and activity timers">
+      <button class="secondary-action" data-timer="sleep" aria-pressed="false"><span><svg aria-hidden="true"><use href="#moon"/></svg><strong>Sleep</strong></span><small id="sleep-timer-label">Start timer</small></button>
+      <button class="secondary-action" data-timer="tummy" aria-pressed="false"><span><svg aria-hidden="true"><use href="#activity"/></svg><strong>Tummy time</strong></span><small id="tummy-timer-label">Start timer</small></button>
+    </div>
+    <p class="preview-note">UI preview. Entries reset on refresh.</p>
+    </div>
+
+    <section id="logs-view" aria-label="Daily logs" hidden>
+      <div class="logs-toolbar">
+        <button data-log-day="-1" aria-label="Previous day"><svg aria-hidden="true"><use href="#chevron" transform="rotate(180 12 12)"/></svg></button>
+        <input id="logs-date" type="date" aria-label="Log date">
+        <button data-log-day="1" aria-label="Next day"><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        <button data-log-day="today">Today</button>
+      </div>
+      <p class="logs-count" id="logs-count"></p>
+      <ul class="log-list" id="history-list" aria-label="Entries for selected day"></ul>
+    </section>
+    <section id="reports-view" aria-label="Reports" hidden>
+      <div id="reports-content"></div>
+    </section>
+    <div id="more-view" hidden>
+      <p class="more-intro">Everything else, when you need it.<br>Your everyday shortcuts stay on Home.</p>
+      <div id="feature-groups"></div>
+      <p class="preview-note">Interactive concept. Sync, notifications, growth standards, and predictions are design previews, not live services.</p>
+    </div>
+  </main>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button data-nav="home" aria-current="page"><svg aria-hidden="true"><use href="#home"/></svg>Home</button>
+    <button data-nav="logs"><svg aria-hidden="true"><use href="#clock"/></svg>Logs</button>
+    <button data-nav="reports"><svg aria-hidden="true"><use href="#chart"/></svg>Reports</button>
+    <button data-nav="more"><svg aria-hidden="true"><use href="#more"/></svg>More</button>
+  </nav>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading"><h2 id="settings-title">Keep it comfortable</h2><button class="icon-button" data-close="settings-dialog" aria-label="Close settings"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <p class="dialog-description">Warm colors. No bright white in dark mode.</p>
+    <fieldset class="theme-options">
+      <legend>Appearance</legend>
+      <label><input type="radio" name="appearance" value="system" checked>System setting<small>Default</small></label>
+      <label><input type="radio" name="appearance" value="light">Light</label>
+      <label><input type="radio" name="appearance" value="dark">Dark</label>
+    </fieldset>
+    <fieldset class="theme-options feeding-default">
+      <legend>Default feeding type</legend>
+      <label><input type="radio" name="default-feeding" value="bottle" checked>Bottle feeding</label>
+      <label><input type="radio" name="default-feeding" value="breast">Breastfeeding</label>
+    </fieldset>
+    <p class="dialog-note">Your feeding default is remembered on this browser. You can switch for a single feed without changing it. An active breastfeeding timer stays visible until saved.</p>
+    <p class="dialog-note">Sample entries reset on refresh. Nothing is sent to a server. “fl oz” means US fluid ounces. A running timer resets if you refresh this preview.</p>
+  </dialog>
+
+  <dialog id="feeding-dialog" aria-labelledby="feeding-dialog-title">
+    <div class="dialog-heading"><h2 id="feeding-dialog-title">Feeding type</h2><button class="icon-button" data-close="feeding-dialog" aria-label="Close feeding type"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <button class="mode-choice" data-mode="bottle" aria-pressed="true"><svg aria-hidden="true"><use href="#bottle"/></svg>Bottle feeding</button>
+    <button class="mode-choice" data-mode="breast" aria-pressed="false"><svg aria-hidden="true"><use href="#clock"/></svg>Breastfeeding</button>
+    <p class="dialog-note">Just for this feed. Set your usual feeding type in Settings.</p>
+  </dialog>
+
+  <dialog id="more-dialog" aria-labelledby="more-dialog-title">
+    <div class="dialog-heading"><h2 id="more-dialog-title">More</h2><button class="icon-button" data-close="more-dialog" aria-label="Close detail"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <div id="more-dialog-body"></div>
+  </dialog>
+
+  <div class="snackbar" id="snackbar" hidden>
+    <svg aria-hidden="true"><use href="#check"/></svg>
+    <p id="confirmation" role="status" aria-live="polite"></p>
+    <button id="undo">Undo</button>
+    <button id="dismiss" aria-label="Dismiss confirmation"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+  <span class="sr-only" id="undo-status" role="status" aria-live="polite"></span>
+
+  <script>
+    const $ = selector => document.querySelector(selector);
+    const feedingPreferenceKey = 'baby-log-preview-default-feeding';
+    let feedingMode = 'bottle';
+    let preferenceError = '';
+    try {
+      if (localStorage.getItem(feedingPreferenceKey) === 'breast') feedingMode = 'breast';
+    } catch (error) {
+      console.error('Unable to load feeding default:', error);
+      preferenceError = 'Could not load your feeding default. Bottle feeding is shown.';
+    }
+    const defaultFeeding = feedingMode;
+    let breastStart = null;
+    let sideStart = null;
+    let activeSide = 'left';
+    let sideMilliseconds = { left: 0, right: 0 };
+    const OUNCE_ML = 29.5735295625;
+    let unit = 'ml';
+    let amountMl = 90;
+    let lastSavedId = null;
+    let nextId = 4;
+    let saveCooldown = false;
+    const now = Date.now();
+    let entries = [
+      { id: 1, kind: 'feed', amountMl: 90, time: now - 125 * 60000 },
+      { id: 2, kind: 'diaper', type: 'Wet', time: now - 47 * 60000 },
+      { id: 3, kind: 'feed', amountMl: 120, time: now - 265 * 60000 }
+    ];
+    for (let daysAgo = 1; daysAgo <= 7; daysAgo++) {
+      const at = (hour, minute = 0) => {
+        const date = new Date(now);
+        date.setDate(date.getDate() - daysAgo);
+        date.setHours(hour, minute, 0, 0);
+        return date.getTime();
+      };
+      for (const hour of [2, 6, 10, 14, 18, 22]) {
+        entries.push({ id: nextId++, kind: 'feed', amountMl: [90, 105, 120][daysAgo % 3], time: at(hour), milk: 'Breast milk' });
+      }
+      for (const [index, hour] of [5, 8, 11, 14, 17, 21].slice(0, 4 + daysAgo % 3).entries()) {
+        entries.push({ id: nextId++, kind: 'diaper', type: index === daysAgo % 5 ? 'Both' : 'Wet', time: at(hour, 15) });
+      }
+      entries.push({ id: nextId++, kind: 'sleep', time: at(0), durationMs: (300 + daysAgo * 10) * 60000 });
+      entries.push({ id: nextId++, kind: 'sleep', time: at(12), durationMs: (60 + daysAgo * 5) * 60000 });
+    }
+    const timerStarts = { sleep: null, tummy: null };
+    const photoUrls = new Set();
+    const featureGroups = [
+      ['Feeding', [
+        ['pumping', 'Pumping', 'Amount & duration', 'bottle'],
+        ['solids', 'Solid foods', 'Foods, preferences & reactions', 'bottle'],
+        ['manual-breast', 'Log a past breastfeed', 'Side & duration', 'clock']
+      ]],
+      ['Sleep & play', [
+        ['past-sleep', 'Log past sleep', 'Naps & nighttime sleep', 'moon'],
+        ['activity', 'Log an activity', 'Tummy time, play & more', 'activity'],
+        ['reminders', 'Reminders & timing cues', 'Optional help with the day', 'clock']
+      ]],
+      ['Growth & health', [
+        ['growth', 'Growth', 'Weight, length & head size', 'chart'],
+        ['temperature', 'Temperature', 'Readings & notes', 'heart'],
+        ['medicine', 'Medication', 'Name, dose & time', 'heart'],
+        ['vaccine', 'Vaccinations', 'Keep a record', 'heart']
+      ]],
+      ['Memories', [
+        ['milestone', 'Milestones', 'First smiles, steps & more', 'heart'],
+        ['journal', 'Journal & photos', 'Keep the moments', 'heart']
+      ]],
+      ['Your family & records', [
+        ['family', 'Babies & caregivers', 'Profiles, sharing & device sync', 'home'],
+        ['export', 'Export records', 'Download this demo session', 'plus']
+      ]]
+    ];
+    const featureDefinitions = {
+      pumping: { title: 'Pumping', fields: [['amount', 'Amount', 'number', '120'], ['unit', 'Unit', ['ml', 'US fl oz']], ['duration', 'Duration (minutes)', 'number', '15'], ['side', 'Side', ['Both', 'Left', 'Right']]] },
+      solids: { title: 'Solid foods', fields: [['food', 'Food', 'text', ''], ['reaction', 'Preference or reaction', 'text', '']] },
+      'manual-breast': { title: 'Past breastfeed', fields: [['duration', 'Duration (minutes)', 'number', '15'], ['side', 'Side', ['Left', 'Right', 'Both']]] },
+      'past-sleep': { title: 'Past sleep', fields: [['duration', 'Duration (minutes)', 'number', '45'], ['type', 'Sleep type', ['Nap', 'Night sleep']]] },
+      activity: { title: 'Activity', fields: [['type', 'Activity', ['Tummy time', 'Play', 'Bath', 'Walk', 'Other']], ['duration', 'Duration (minutes)', 'number', '5']] },
+      growth: { title: 'Growth measurement', fields: [['type', 'Measurement', ['Weight (kg)', 'Weight (lb)', 'Length (cm)', 'Length (in)', 'Head circumference (cm)', 'Head circumference (in)']], ['value', 'Value', 'number', '']] },
+      temperature: { title: 'Temperature', fields: [['value', 'Reading', 'number', ''], ['unit', 'Unit', ['°C', '°F']]] },
+      medicine: { title: 'Medication', fields: [['name', 'Medication name', 'text', ''], ['dose', 'Dose, including unit', 'text', '']] },
+      vaccine: { title: 'Vaccination', fields: [['name', 'Vaccine name', 'text', '']] },
+      milestone: { title: 'Milestone', fields: [['name', 'What happened?', 'text', '']] },
+      journal: { title: 'Journal & photo', fields: [['name', 'Your moment', 'text', '']] }
+    };
+    const escapeHtml = text => String(text).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+    function localTimeValue(time = Date.now()) {
+      const date = new Date(time);
+      date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+      return date.toISOString().slice(0, 16);
+    }
+    function setNavigation(view) {
+      $('#home-view').hidden = view !== 'home';
+      $('#more-view').hidden = view !== 'more';
+      $('#reports-view').hidden = view !== 'reports';
+      $('#logs-view').hidden = view !== 'logs';
+      $('#page-heading').textContent = view === 'reports' ? 'Baby report' : view === 'logs' ? 'Baby logs' : 'Baby log';
+      $('#header-report-period').hidden = view !== 'reports';
+      $('#open-settings').hidden = view === 'reports';
+      if (view === 'reports') openReports(reportPeriod);
+      if (view === 'logs') renderHistory();
+      document.querySelectorAll('[data-nav]').forEach(button => {
+        if (button.dataset.nav === view) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+    }
+    function openDetail(title, html) {
+      $('#more-dialog-title').textContent = title;
+      $('#more-dialog-body').innerHTML = html;
+      if (!$('#more-dialog').open) $('#more-dialog').showModal();
+    }
+    function featureFields(fields) {
+      return fields.map(([name, label, type, value]) => `<label>${label}${Array.isArray(type)
+        ? `<select name="${name}">${type.map(option => `<option>${option}</option>`).join('')}</select>`
+        : `<input name="${name}" type="${type}" value="${value}" ${type === 'number' ? 'min="0.01" step="any"' : 'maxlength="300"'} ${name === 'reaction' ? '' : 'required'}>`}</label>`).join('');
+    }
+    function openFeature(feature) {
+      if (featureDefinitions[feature]) {
+        const definition = featureDefinitions[feature];
+        openDetail(definition.title, `<form class="detail-form" id="feature-form" data-feature="${feature}">
+          ${featureFields(definition.fields)}
+          <label>${['past-sleep', 'activity', 'manual-breast'].includes(feature) ? 'Started at' : 'When'}<input name="time" type="datetime-local" value="${localTimeValue()}" required></label>
+          <label>Notes (optional)<textarea name="note" rows="2" maxlength="500"></textarea></label>
+          ${['milestone', 'journal'].includes(feature) ? '<label>Photo (optional)<input name="photo" type="file" accept="image/*"></label>' : ''}
+          ${feature === 'growth' ? '<p class="dialog-description">WHO growth curves and percentiles belong here in the full app. This preview records measurements only; no reference curves are calculated.</p>' : ''}
+          <button class="save-feed" type="submit">Save record</button></form>`);
+        return;
+      }
+      if (feature === 'family') {
+        openDetail('Babies & caregivers', `<p class="dialog-description">Sharing design preview. No account, invitations, or live sync are connected.</p>
+          <div class="feature-list"><button data-preview-message="Baby switching and separate records are planned for the full app.">${icon('home')}<span>Oliver<small>Current baby · Switch or add a baby</small></span>${icon('chevron')}</button>
+          <button data-preview-message="Invitations are a design preview. No invitation has been sent.">${icon('plus')}<span>Invite a caregiver<small>Shared logging with access controls</small></span>${icon('chevron')}</button>
+          <button data-preview-message="Cloud sync is not connected in this standalone HTML preview.">${icon('check')}<span>Sync across devices<small>Phone, tablet & web</small></span>${icon('chevron')}</button></div><p id="preview-message" class="dialog-note" role="status"></p>`);
+      }
+      if (feature === 'reminders') {
+        openDetail('Reminders & timing cues', `<p class="dialog-description">Optional reminders and on-device timing suggestions belong here, away from quick logging. This is a settings preview, not a notification service.</p>
+          <fieldset class="theme-options"><legend>Preview preferences</legend>
+          <label><input type="checkbox">Feeding reminders</label><label><input type="checkbox">Sleep reminders</label><label><input type="checkbox">Diaper reminders</label><label><input type="checkbox">Personalized timing cues</label></fieldset>
+          <p class="dialog-note">No alerts or predictions are generated. In the full app, cues would use recent logs, stay optional, and never replace your baby’s cues or medical advice.</p>`);
+      }
+      if (feature === 'export') {
+        const data = entries.map(({ photoUrl, ...entry }) => ({ ...entry, ...(photoUrl ? { photo: 'Photo omitted from JSON preview export' } : {}) }));
+        const url = URL.createObjectURL(new Blob([JSON.stringify({ demo: true, baby: 'Oliver', entries: data }, null, 2)], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url; link.download = 'baby-log-demo.json'; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        $('#undo-status').textContent = 'Demo records exported.';
+      }
+    }
+    let reportPeriod = 'week';
+    let reportMetric = 'bottles';
+    let reportDayIndex = null;
+    const reportMetrics = {
+      bottles: { label: 'Bottle intake', format: value => volumeLabel(value), short: value => formatNumber(unit === 'ml' ? value : value / OUNCE_ML), unit: () => unit === 'ml' ? 'ml' : 'US fl oz' },
+      feeds: { label: 'Feeds', format: value => `${formatNumber(value)} feeds`, short: value => formatNumber(value), unit: () => 'feeds' },
+      diapers: { label: 'Diaper changes', format: value => `${formatNumber(value)} changes`, short: value => formatNumber(value), unit: () => 'changes' },
+      sleep: { label: 'Sleep', format: value => `${formatNumber(value / 3600000)} h`, short: value => formatNumber(value / 3600000), unit: () => 'hours' }
+    };
+    function dailyReport(end, days) {
+      const today = new Date(end);
+      today.setHours(0, 0, 0, 0);
+      return Array.from({ length: days }, (_, index) => {
+        const date = new Date(today);
+        date.setDate(date.getDate() - days + 1 + index);
+        const next = new Date(date); next.setDate(next.getDate() + 1);
+        const start = date.getTime(), finish = Math.min(end, next.getTime());
+        const selected = entries.filter(entry => entry.time >= start && entry.time < finish);
+        const bottles = selected.filter(entry => entry.kind === 'feed');
+        const feeds = selected.filter(entry => ['feed', 'breast', 'manual-breast'].includes(entry.kind));
+        const diapers = selected.filter(entry => entry.kind === 'diaper');
+        const sleepEntries = entries.filter(entry => ['sleep', 'past-sleep'].includes(entry.kind)).map(entry => {
+          const duration = entry.durationMs ?? Number(entry.values.duration) * 60000;
+          return Math.max(0, Math.min(finish, entry.time + duration) - Math.max(start, entry.time));
+        }).filter(duration => duration > 0);
+        return { start, end: finish, partial: index === days - 1,
+          values: {
+            bottles: bottles.length ? bottles.reduce((total, entry) => total + entry.amountMl, 0) : null,
+            bottleCount: bottles.length,
+            feeds: feeds.length || null,
+            diapers: diapers.length || null,
+            wet: diapers.length ? diapers.filter(entry => ['Wet', 'Both'].includes(entry.type)).length : null,
+            dirty: diapers.length ? diapers.filter(entry => ['Dirty', 'Both'].includes(entry.type)).length : null,
+            sleep: sleepEntries.length ? sleepEntries.reduce((total, duration) => total + duration, 0) : null
+          } };
+      });
+    }
+    function dailyChartHtml(daily) {
+      const metric = reportMetrics[reportMetric];
+      const max = Math.max(1, ...daily.map(day => day.values[reportMetric] ?? 0));
+      const index = Math.min(reportDayIndex ?? daily.length - 1, daily.length - 1);
+      const chosen = daily[index];
+      const date = time => new Date(time).toLocaleDateString([], { month: 'short', day: 'numeric' });
+      const averages = Object.entries(reportMetrics).map(([key, definition]) => {
+        const logged = daily.filter(day => !day.partial && day.values[key] !== null);
+        const average = logged.length ? logged.reduce((total, day) => total + day.values[key], 0) / logged.length : null;
+        const wetAverage = key === 'diapers' && logged.length ? logged.reduce((total, day) => total + day.values.wet, 0) / logged.length : null;
+        const dirtyAverage = key === 'diapers' && logged.length ? logged.reduce((total, day) => total + day.values.dirty, 0) / logged.length : null;
+        const bottleDays = daily.filter(day => !day.partial && day.values.bottleCount > 0);
+        const bottleCount = bottleDays.reduce((total, day) => total + day.values.bottleCount, 0);
+        const perFeed = key === 'feeds' && bottleCount ? bottleDays.reduce((total, day) => total + day.values.bottles, 0) / bottleCount : null;
+        return { key, definition, count: logged.length, average, wetAverage, dirtyAverage, perFeed };
+      });
+      return {
+        averages,
+        html: `<div class="average-grid" role="group" aria-label="Daily averages and graph metric">${averages.map(({ key, definition, count, average, wetAverage, dirtyAverage, perFeed }) =>
+          `<button class="average-card" data-report-metric="${key}" aria-pressed="${reportMetric === key}" aria-label="Average ${definition.label.toLowerCase()} per day, ${average === null ? 'no completed days logged' : definition.format(average)}${key === 'diapers' && count ? `, ${formatNumber(wetAverage)} wet and ${formatNumber(dirtyAverage)} dirty per day` : ''}${key === 'feeds' && perFeed !== null ? `, ${volumeLabel(perFeed)} per bottle feed` : ''}, based on ${count} completed days with logs; today excluded"><span>${definition.label} / day</span><strong>${average === null ? '—' : definition.format(average)}</strong>${key === 'diapers' ? `<small>${count ? `${formatNumber(wetAverage)} wet · ${formatNumber(dirtyAverage)} dirty / day` : '— wet · — dirty / day'}</small>` : ''}${key === 'feeds' ? `<small>${perFeed === null ? '—' : volumeLabel(perFeed)} / bottle feed</small>` : ''}<small class="average-window">${daily.length === 1 ? 'No complete days yet' : `Last ${daily.length - 1} complete days`}</small></button>`).join('')}</div>
+        <section class="daily-chart" aria-labelledby="daily-chart-title"><h3 id="daily-chart-title">${metric.label} by day</h3>
+        <p class="report-summary-note">${metric.unit()} · Select a day · Dates shown as day of month</p>
+        <div class="chart-scroll" role="group" aria-label="Daily graph"><div class="daily-bars ${daily.length > 8 ? 'month' : ''}" style="--day-count:${daily.length}">${daily.map((day, i) => {
+          const value = day.values[reportMetric];
+          return `<button class="day-bar" data-report-day="${i}" aria-pressed="${index === i}" aria-label="${date(day.start)}: ${value === null ? 'No logs' : metric.format(value)}${day.partial ? ', today so far' : ''}">
+            <span class="day-value">${daily.length > 8 ? '&nbsp;' : value === null ? '—' : metric.short(value)}</span><span class="bar-track">${value === null ? '<span class="day-missing">—</span>' : `<span class="day-fill ${day.partial ? 'partial' : ''}" style="height:${value / max * 100}%"></span>`}</span>
+            <span class="day-date">${daily.length <= 8 || i % 7 === 0 || i === daily.length - 1 ? new Date(day.start).getDate() : '&nbsp;'}</span></button>`;
+        }).join('')}</div></div>
+        <p class="chart-day-detail" role="status"><strong>${date(chosen.start)}${chosen.partial ? ' · So far' : ''}</strong><span>${chosen.values[reportMetric] === null ? 'No logs' : metric.format(chosen.values[reportMetric])}</span></p>
+        <p class="report-summary-note">— No logs · Lighter bar: today, incomplete</p>
+        <details class="daily-data"><summary>View daily values as a table</summary><table><thead><tr><th scope="col">Day</th><th scope="col">${metric.label} (${metric.unit()})</th></tr></thead><tbody>${daily.map(day => `<tr><th scope="row">${date(day.start)}${day.partial ? ' (so far)' : ''}</th><td>${day.values[reportMetric] === null ? 'No logs' : metric.short(day.values[reportMetric])}</td></tr>`).join('')}</tbody></table></details></section>`
+      };
+    }
+    function openReports(period) {
+      reportPeriod = period;
+      const end = Date.now();
+      const days = period === 'day' ? 1 : period === 'week' ? 8 : 31;
+      const daily = dailyReport(end, days);
+      const start = daily[0].start;
+      const chart = dailyChartHtml(daily);
+      const selected = entries.filter(entry => entry.time >= start && entry.time <= end);
+      const observedDays = new Set(selected.map(entry => new Date(entry.time).toDateString())).size;
+      const dateLabel = time => new Date(time).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      const healthRecords = selected.filter(entry => ['growth', 'temperature', 'medicine', 'vaccine', 'solids'].includes(entry.kind)).sort((a, b) => b.time - a.time || b.id - a.id);
+      const coverage = `${selected.length} saved records across ${observedDays} calendar ${observedDays === 1 ? 'day' : 'days'}. Missing logs do not mean nothing happened. These are recorded totals, not a complete intake or health assessment.`;
+      const shortDate = time => new Date(time).toLocaleDateString([], { month: 'short', day: 'numeric' });
+      document.querySelectorAll('#header-report-period [data-period]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.period === period)));
+      $('#reports-content').innerHTML = `<p class="report-range">${shortDate(start)} – ${shortDate(end)} · ${days === 1 ? 'Today so far; no complete-day averages' : `${days - 1} complete days + today`}</p>
+        ${chart.html}
+        <section class="report-section report-health"><h3>Growth, health &amp; food</h3>${healthRecords.length ? healthRecords.map(entry => `<article class="report-record"><strong>${escapeHtml(entryTitle(entry))}</strong><p>${escapeHtml(featureDefinitions[entry.kind].title)} · ${dateLabel(entry.time)}${entry.values.reaction ? `<br>${escapeHtml(entry.values.reaction)}` : ''}${entry.note || entry.values.note ? `<br>${escapeHtml(entry.note || entry.values.note)}` : ''}</p></article>`).join('') : '<p class="report-summary-note">No records in this period.</p>'}</section>
+        <p class="report-coverage">${selected.length} records · ${observedDays} calendar ${observedDays === 1 ? 'day' : 'days'} with logs · Demo data</p>
+        <details class="report-methodology"><summary>How values are calculated</summary>
+          <p>Averages use completed days with logs for each measure. Today and days without those logs are excluded, not treated as zero.</p>
+          <p>${chart.averages.map(({ definition, count }) => `${definition.label}: ${count} completed days with logs`).join(' · ')}.</p>
+          <p>Volume per bottle feed is total bottle intake divided by bottle count across those complete days. Breastfeeds are counted as feeds, but are not assigned a milk volume.</p>
+          <p>Bottle intake excludes pumping. Nursing time does not estimate milk volume. Wet &amp; dirty counts in both diaper categories, as one change.</p>
+          <p>Sleep includes only saved time within this period; running timers are excluded.</p>
+          <p>${coverage}</p>
+          <p>Interactive UI preview, not a complete medical record. Clinical growth curves remain planned for the full app.</p>
+        </details>`;
+    }
+    function secondaryTimerLabel(kind) {
+      return kind === 'sleep' ? 'Sleep' : 'Tummy time';
+    }
+    function renderSecondaryTimers() {
+      for (const kind of ['sleep', 'tummy']) {
+        const started = timerStarts[kind];
+        const running = started !== null;
+        const label = running ? `${clockLabel(Date.now() - started)} · Tap to save` : 'Start timer';
+        $(`#${kind}-timer-label`).textContent = label;
+        const button = $(`[data-timer="${kind}"]`);
+        button.setAttribute('aria-pressed', String(running));
+        button.setAttribute('aria-label', running ? `Finish and save ${secondaryTimerLabel(kind).toLowerCase()}` : `Start ${secondaryTimerLabel(kind).toLowerCase()} timer`);
+      }
+    }
+    function entryTitle(entry) {
+      if (entry.kind === 'feed') return `${volumeLabel(entry.amountMl)} bottle`;
+      if (entry.kind === 'breast') return `${breastDuration(entry)} breastfeed`;
+      if (entry.kind === 'diaper') return `${entry.type === 'Both' ? 'Wet & dirty' : entry.type} diaper`;
+      if (entry.kind === 'sleep' || entry.kind === 'tummy') return `${secondaryTimerLabel(entry.kind)} · ${Math.floor(entry.durationMs / 60000) || '<1'} min`;
+      const values = entry.values;
+      if (entry.kind === 'pumping') return `${values.amount} ${values.unit} pumped`;
+      if (entry.kind === 'solids') return values.food;
+      if (entry.kind === 'growth') return `${values.value} · ${values.type}`;
+      if (entry.kind === 'temperature') return `${values.value} ${values.unit}`;
+      if (entry.kind === 'medicine') return `${values.name} · ${values.dose}`;
+      if (['manual-breast', 'past-sleep', 'activity'].includes(entry.kind)) return `${values.type || 'Breastfeed'} · ${values.duration} min`;
+      return values.name;
+    }
+    function editEntry(id) {
+      const entry = entries.find(item => item.id === id);
+      if (!entry) return;
+      openDetail('Edit record', `<form class="detail-form" id="edit-entry-form" data-id="${id}">
+        <p class="dialog-description">${escapeHtml(entryTitle(entry))}</p>
+        ${entry.kind === 'breast' ? `<p class="dialog-description">Left ${clockLabel(entry.sides.left)} · Right ${clockLabel(entry.sides.right)}</p>` : ''}
+        ${entry.photoUrl ? `<img class="history-photo" src="${entry.photoUrl}" alt="Photo attached to this record">` : ''}
+        <label>When<input name="time" type="datetime-local" value="${localTimeValue(entry.time)}" required></label>
+        ${entry.kind === 'feed' ? `<label>Amount (ml)<input name="amount" type="number" min="0.01" max="2000" step="any" value="${entry.amountMl}" required></label>` : ''}
+        ${entry.kind === 'diaper' ? `<label>Diaper type<select name="type">${['Wet', 'Dirty', 'Both'].map(type => `<option ${type === entry.type ? 'selected' : ''}>${type}</option>`).join('')}</select></label>` : ''}
+        ${['sleep', 'tummy'].includes(entry.kind) ? `<label>Duration (minutes)<input name="duration" type="number" min="0.01" step="any" value="${Number((entry.durationMs / 60000).toFixed(2)) || 0.01}" required></label>` : ''}
+        ${featureDefinitions[entry.kind] ? featureFields(featureDefinitions[entry.kind].fields) : ''}
+        <label>Notes<textarea name="note" maxlength="500" rows="2">${escapeHtml(entry.note || entry.values?.note || '')}</textarea></label>
+        <button type="submit" class="save-feed">Save changes</button></form>`);
+      if (entry.values) for (const [name, value] of Object.entries(entry.values)) {
+        const input = $('#edit-entry-form').elements.namedItem(name);
+        if (input) input.value = value;
+      }
+    }
+
+    const formatNumber = value => String(Number(value.toFixed(2)));
+    const volumeLabel = ml => unit === 'ml' ? `${formatNumber(ml)} ml` : `${formatNumber(ml / OUNCE_ML)} fl oz`;
+    const timeLabel = time => new Date(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+    function clockLabel(milliseconds) {
+      const seconds = Math.floor(milliseconds / 1000);
+      return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+    function breastDuration(entry) {
+      const minutes = Math.floor(entry.durationMs / 60000);
+      return minutes ? `${minutes} min` : 'Under 1 min';
+    }
+    function renderBreastTimer() {
+      const elapsedMs = breastStart === null ? 0 : Date.now() - breastStart;
+      $('#breast-clock').textContent = clockLabel(elapsedMs);
+      for (const side of ['left', 'right']) {
+        const milliseconds = sideMilliseconds[side] + (breastStart !== null && side === activeSide ? Date.now() - sideStart : 0);
+        $(`#${side}-time`).textContent = clockLabel(milliseconds);
+      }
+      document.querySelectorAll('[data-side]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.side === activeSide)));
+      $('#breast-action').textContent = breastStart === null ? `Start ${activeSide} side` : 'Finish & save feed';
+      $('#breast-hint').textContent = breastStart === null ? 'Choose a side, then start.' : `Timing ${activeSide} side. Tap the other side to switch.`;
+      $('#switch-feeding').disabled = breastStart !== null;
+    }
+    function setFeedingMode(mode) {
+      feedingMode = mode;
+      $('#feed-title').textContent = mode === 'bottle' ? 'Bottle feed' : 'Breastfeed';
+      $('#feed-icon').setAttribute('href', mode === 'bottle' ? '#bottle' : '#clock');
+      $('#feed-form').hidden = mode !== 'bottle';
+      $('#breast-controls').hidden = mode !== 'breast';
+      document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+      renderBreastTimer();
+    }
+    function elapsed(time) {
+      const minutes = Math.max(0, Math.floor((Date.now() - time) / 60000));
+      if (minutes < 1) return 'Just now';
+      if (minutes < 60) return `${minutes} min ago`;
+      const hours = Math.floor(minutes / 60);
+      return `${hours}h${minutes % 60 ? ` ${minutes % 60}m` : ''} ago`;
+    }
+    function currentAmount() {
+      const text = $('#amount').value.trim().replace(',', '.');
+      return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) ? Number(text) : NaN;
+    }
+    function updateSaveLabel() {
+      const value = currentAmount();
+      const valid = Number.isFinite(value) && value > 0;
+      $('#save-label').textContent = valid ? `Save ${formatNumber(value)} ${unit === 'ml' ? 'ml' : 'fl oz'} feed` : 'Save feed';
+      document.querySelectorAll('[data-amount]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.amount) === value)));
+    }
+    function renderPresets() {
+      const values = unit === 'ml' ? [60, 90, 120] : [2, 3, 4];
+      $('#presets').innerHTML = values.map(value => `<button type="button" data-amount="${value}" aria-pressed="false">${value} ${unit === 'ml' ? 'ml' : 'fl oz'}</button>`).join('');
+      updateSaveLabel();
+    }
+    function renderLastEvents() {
+      const latest = [...entries].sort((a, b) => b.time - a.time || b.id - a.id);
+      const feed = latest.find(entry => ['feed', 'breast', 'manual-breast'].includes(entry.kind));
+      const wetDiaper = latest.find(entry => entry.kind === 'diaper' && ['Wet', 'Both'].includes(entry.type));
+      const dirtyDiaper = latest.find(entry => entry.kind === 'diaper' && ['Dirty', 'Both'].includes(entry.type));
+      $('#last-feed').innerHTML = feed ? `Last: <strong>${feed.kind === 'breast' ? `${breastDuration(feed)} breastfeed` : feed.kind === 'manual-breast' ? `${escapeHtml(feed.values.duration)} min breastfeed` : volumeLabel(feed.amountMl)}</strong> · ${elapsed(feed.time)}` : 'No feeds logged yet';
+      $('#last-diaper').innerHTML = `<span><strong>Last wet:</strong> ${wetDiaper ? elapsed(wetDiaper.time) : 'Not logged yet'}</span><br><span><strong>Last dirty:</strong> ${dirtyDiaper ? elapsed(dirtyDiaper.time) : 'Not logged yet'}</span>`;
+    }
+    let logsDate = new Date();
+    function renderHistory() {
+      const key = logsDate.toDateString();
+      const latest = entries.filter(entry => new Date(entry.time).toDateString() === key).sort((a, b) => b.time - a.time || b.id - a.id);
+      $('#logs-date').value = localTimeValue(logsDate.getTime()).slice(0, 10);
+      $('#logs-count').textContent = `${latest.length} ${latest.length === 1 ? 'entry' : 'entries'} · Select a row for details or corrections`;
+      $('#history-list').innerHTML = latest.map(entry => {
+        const date = new Date(entry.time);
+        const detail = entry.kind === 'breast' ? `L ${clockLabel(entry.sides.left)} · R ${clockLabel(entry.sides.right)}` : entry.values ? [entry.values.side, entry.values.reaction].filter(Boolean).join(' · ') : entry.kind === 'feed' ? entry.milk || '' : '';
+        return `<li><button class="log-row ${entry.kind}" data-edit="${entry.id}" aria-label="${escapeHtml(entryTitle(entry))} at ${timeLabel(entry.time)}; view or edit">${icon(entry.kind === 'feed' ? 'bottle' : entry.kind === 'diaper' ? 'diaper' : 'clock')}<time datetime="${date.toISOString()}">${timeLabel(entry.time)}</time><span class="log-copy"><strong>${escapeHtml(entryTitle(entry))}</strong><small>${escapeHtml(detail)}${entry.note || entry.values?.note ? ' · Note' : ''}${entry.photoUrl ? ' · Photo' : ''}</small></span></button></li>`;
+      }).join('') || '<li class="logs-empty">No logs for this day.</li>';
+    }
+    function showConfirmation(entry, message) {
+      lastSavedId = entry.id;
+      $('#confirmation').textContent = message;
+      $('#undo-status').textContent = '';
+      $('#snackbar').hidden = false;
+      renderLastEvents();
+      renderHistory();
+    }
+    function showError(message) {
+      $('#amount-error').textContent = message;
+      $('#amount-error').hidden = false;
+      $('#amount').setAttribute('aria-invalid', 'true');
+      $('#amount').setAttribute('aria-describedby', 'amount-unit amount-error');
+      $('#amount').focus();
+    }
+    function clearError() {
+      $('#amount-error').hidden = true;
+      $('#amount').removeAttribute('aria-invalid');
+      $('#amount').setAttribute('aria-describedby', 'amount-unit');
+    }
+    $('#amount').addEventListener('focus', event => event.target.select());
+    $('#amount').addEventListener('input', () => {
+      const value = currentAmount();
+      amountMl = Number.isFinite(value) ? (unit === 'ml' ? value : value * OUNCE_ML) : null;
+      clearError();
+      updateSaveLabel();
+    });
+    document.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      if (button.dataset.nav) {
+        setNavigation(button.dataset.nav);
+        window.scrollTo({ top: 0 });
+      }
+      if (button.dataset.logDay) {
+        if (button.dataset.logDay === 'today') logsDate = new Date();
+        else logsDate.setDate(logsDate.getDate() + Number(button.dataset.logDay));
+        renderHistory();
+      }
+      if (button.dataset.feature) openFeature(button.dataset.feature);
+      if (button.dataset.period) { reportDayIndex = null; openReports(button.dataset.period); }
+      if (button.dataset.reportMetric || button.dataset.reportDay !== undefined) {
+        const focusSelector = button.dataset.reportMetric ? `[data-report-metric="${button.dataset.reportMetric}"]` : `[data-report-day="${button.dataset.reportDay}"]`;
+        if (button.dataset.reportMetric) reportMetric = button.dataset.reportMetric;
+        if (button.dataset.reportDay !== undefined) reportDayIndex = Number(button.dataset.reportDay);
+        openReports(reportPeriod);
+        $(focusSelector).focus({ preventScroll: true });
+      }
+      if (button.dataset.edit) editEntry(Number(button.dataset.edit));
+      if (button.dataset.previewMessage) $('#preview-message').textContent = button.dataset.previewMessage;
+      if (button.dataset.timer) {
+        const kind = button.dataset.timer;
+        if (timerStarts[kind] === null) {
+          timerStarts[kind] = Date.now();
+          $('#undo-status').textContent = `${secondaryTimerLabel(kind)} timer started.`;
+        } else {
+          const entry = { id: nextId++, kind, time: timerStarts[kind], durationMs: Date.now() - timerStarts[kind] };
+          entries.push(entry);
+          timerStarts[kind] = null;
+          showConfirmation(entry, `${secondaryTimerLabel(kind)} saved`);
+        }
+        renderSecondaryTimers();
+      }
+      if (button.dataset.mode) {
+        setFeedingMode(button.dataset.mode);
+        $('#feeding-dialog').close();
+      }
+      if (button.dataset.side && button.dataset.side !== activeSide) {
+        if (breastStart !== null) {
+          sideMilliseconds[activeSide] += Date.now() - sideStart;
+          sideStart = Date.now();
+        }
+        activeSide = button.dataset.side;
+        renderBreastTimer();
+      }
+      if (button.dataset.unit && button.dataset.unit !== unit) {
+        unit = button.dataset.unit;
+        $('#amount').value = amountMl === null ? '' : formatNumber(unit === 'ml' ? amountMl : amountMl / OUNCE_ML);
+        $('#amount-unit').textContent = unit === 'ml' ? 'milliliters' : 'US fluid ounces';
+        document.querySelectorAll('[data-unit]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.unit === unit)));
+        clearError();
+        renderPresets();
+        renderLastEvents();
+        renderHistory();
+      }
+      if (button.dataset.amount) {
+        const value = Number(button.dataset.amount);
+        $('#amount').value = value;
+        amountMl = unit === 'ml' ? value : value * OUNCE_ML;
+        clearError();
+        updateSaveLabel();
+      }
+      if (button.dataset.diaper) {
+        if (saveCooldown) return;
+        saveCooldown = true;
+        setTimeout(() => { saveCooldown = false; }, 700);
+        const entry = { id: nextId++, kind: 'diaper', type: button.dataset.diaper, time: Date.now() };
+        entries.push(entry);
+        showConfirmation(entry, `${entry.type === 'Both' ? 'Wet & dirty' : entry.type} diaper saved`);
+      }
+      if (button.dataset.close) document.getElementById(button.dataset.close).close();
+    });
+    $('#feed-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const value = currentAmount();
+      if (!Number.isFinite(value) || value <= 0) { showError('Enter an amount greater than zero.'); return; }
+      const ml = unit === 'ml' ? value : value * OUNCE_ML;
+      if (ml > 2000) { showError(`Check the amount. Use up to ${unit === 'ml' ? '2,000 ml' : '67.62 fl oz'} per entry.`); return; }
+      if (saveCooldown) return;
+      saveCooldown = true;
+      setTimeout(() => { saveCooldown = false; }, 700);
+      amountMl = ml;
+      const entry = { id: nextId++, kind: 'feed', amountMl: ml, time: Date.now(), milk: $('#bottle-milk').value, note: $('#bottle-note').value.trim() };
+      entries.push(entry);
+      $('#amount').blur();
+      showConfirmation(entry, `${volumeLabel(ml)} feed saved`);
+    });
+    $('#undo').addEventListener('click', () => {
+      if (lastSavedId === null) return;
+      const removed = entries.find(entry => entry.id === lastSavedId);
+      if (removed?.photoUrl) { URL.revokeObjectURL(removed.photoUrl); photoUrls.delete(removed.photoUrl); }
+      entries = entries.filter(entry => entry.id !== lastSavedId);
+      lastSavedId = null;
+      $('#snackbar').hidden = true;
+      $('#undo-status').textContent = 'Entry undone.';
+      renderLastEvents();
+      renderHistory();
+    });
+    $('#dismiss').addEventListener('click', () => { $('#snackbar').hidden = true; });
+    $('#open-settings').addEventListener('click', () => $('#settings-dialog').showModal());
+    $('#switch-feeding').addEventListener('click', () => $('#feeding-dialog').showModal());
+    $('#breast-action').addEventListener('click', () => {
+      if (breastStart === null) {
+        breastStart = Date.now();
+        sideStart = breastStart;
+        sideMilliseconds = { left: 0, right: 0 };
+      } else {
+        const ended = Date.now();
+        sideMilliseconds[activeSide] += ended - sideStart;
+        const entry = { id: nextId++, kind: 'breast', durationMs: ended - breastStart, time: ended, sides: { ...sideMilliseconds } };
+        entries.push(entry);
+        breastStart = null;
+        sideStart = null;
+        sideMilliseconds = { left: 0, right: 0 };
+        showConfirmation(entry, `${breastDuration(entry)} breastfeed saved`);
+      }
+      renderBreastTimer();
+    });
+    document.querySelector(`[name="default-feeding"][value="${defaultFeeding}"]`).checked = true;
+    document.querySelectorAll('[name="default-feeding"]').forEach(radio => radio.addEventListener('change', () => {
+      if (breastStart === null) setFeedingMode(radio.value);
+      try {
+        localStorage.setItem(feedingPreferenceKey, radio.value);
+        $('#undo-status').textContent = 'Default feeding type saved.';
+      } catch (error) {
+        console.error('Unable to save feeding default:', error);
+        $('#undo-status').textContent = 'Your feeding default changed for this session, but could not be saved for your next visit.';
+        const notice = document.createElement('p');
+        notice.className = 'error';
+        notice.setAttribute('role', 'alert');
+        notice.textContent = 'Could not remember your feeding default. It will reset when you refresh.';
+        $('.feeding-default').append(notice);
+      }
+    }));
+    $('#logs-date').addEventListener('change', event => {
+      if (event.target.value) { logsDate = new Date(`${event.target.value}T12:00:00`); renderHistory(); }
+    });
+    document.querySelectorAll('[name="appearance"]').forEach(radio => radio.addEventListener('change', () => {
+      appearance = radio.value;
+      updateAppearance();
+    }));
+    document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    }));
+    document.addEventListener('submit', event => {
+      const form = event.target;
+      if (!['feature-form', 'edit-entry-form'].includes(form.id)) return;
+      event.preventDefault();
+      const data = new FormData(form);
+      const time = new Date(String(data.get('time'))).getTime();
+      const timeInput = form.elements.namedItem('time');
+      timeInput.setCustomValidity(Number.isFinite(time) ? '' : 'Choose a valid date and time.');
+      if (!form.reportValidity()) return;
+      if (form.id === 'edit-entry-form') {
+        const entry = entries.find(item => item.id === Number(form.dataset.id));
+        if (!entry) return;
+        entry.time = time;
+        entry.note = String(data.get('note')).trim();
+        if (entry.kind === 'feed') entry.amountMl = Number(data.get('amount'));
+        if (entry.kind === 'diaper') entry.type = String(data.get('type'));
+        if (['sleep', 'tummy'].includes(entry.kind)) entry.durationMs = Number(data.get('duration')) * 60000;
+        if (entry.values) {
+          for (const [name, value] of data) entry.values[name] = String(value).trim();
+        }
+        renderLastEvents(); renderHistory();
+        $('#more-dialog').close();
+        $('#undo-status').textContent = 'Record updated.';
+        return;
+      }
+      const values = {};
+      for (const [key, value] of data) if (key !== 'photo') values[key] = String(value).trim();
+      const file = data.get('photo');
+      let photoUrl = null;
+      if (file instanceof File && file.size) {
+        const fileInput = form.elements.namedItem('photo');
+        if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+          fileInput.setCustomValidity('Choose a JPG, PNG, WebP, GIF, or AVIF image under 10 MB.');
+          fileInput.reportValidity();
+          return;
+        }
+        photoUrl = URL.createObjectURL(file);
+        photoUrls.add(photoUrl);
+      }
+      const entry = { id: nextId++, kind: form.dataset.feature, time, values, photoUrl };
+      entries.push(entry);
+      $('#more-dialog').close();
+      showConfirmation(entry, `${featureDefinitions[entry.kind].title} saved`);
+    });
+    document.addEventListener('input', event => {
+      if (event.target.closest('.detail-form') && typeof event.target.setCustomValidity === 'function') event.target.setCustomValidity('');
+    });
+    $('#feature-groups').innerHTML = featureGroups.map(([heading, features]) => `<section class="feature-group"><h2>${heading}</h2><div class="feature-list">${features.map(([id, title, caption, symbol]) => `<button data-feature="${id}">${icon(symbol)}<span>${title}<small>${caption}</small></span>${icon('chevron')}</button>`).join('')}</div></section>`).join('');
+    window.addEventListener('beforeunload', () => photoUrls.forEach(url => URL.revokeObjectURL(url)));
+    renderPresets();
+    setFeedingMode(feedingMode);
+    renderLastEvents();
+    if (preferenceError) {
+      const notice = document.createElement('p');
+      notice.className = 'error';
+      notice.setAttribute('role', 'alert');
+      notice.textContent = preferenceError;
+      $('.header').after(notice);
+    }
+    setInterval(() => { if (breastStart !== null) renderBreastTimer(); }, 1000);
+    renderSecondaryTimers();
+    setInterval(renderSecondaryTimers, 1000);
+    setInterval(renderLastEvents, 30000);
+  </script>
+</body>
+</html>

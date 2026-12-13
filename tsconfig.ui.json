@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true
+  },
+  "include": ["tests/ui", "playwright.config.ts", "scripts/demo-data.mjs"]
+}

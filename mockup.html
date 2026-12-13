@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f1">
+  <title>Little Days — UI mockup</title>
+  <script>
+    const themeKey = 'little-days-mockup-theme';
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    let themePreference = 'system';
+    let themeLoadError = false;
+    try {
+      const savedTheme = localStorage.getItem(themeKey);
+      if (['light', 'dark'].includes(savedTheme)) themePreference = savedTheme;
+    } catch (error) {
+      console.error('Unable to load appearance preference:', error);
+      themeLoadError = true;
+    }
+    function applyTheme() {
+      document.documentElement.dataset.theme = themePreference;
+      const dark = themePreference === 'dark' || (themePreference === 'system' && systemTheme.matches);
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#191e18' : '#f6f7f1';
+    }
+    applyTheme();
+    systemTheme.addEventListener('change', applyTheme);
+  </script>
+  <style>
+    :root{--ink:#354330;--muted:#929b87;--green:#6b8058;--line:#e6eadf;--paper:#f9faf6;--sans:ui-rounded,"Avenir Next","Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:13px;-webkit-font-smoothing:antialiased}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:0;background:none}a{color:inherit}button:focus-visible,a:focus-visible{outline:3px solid #a6b492;outline-offset:4px}button:hover{filter:brightness(.97)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}h1,h2,h3,p{margin:0}.sprite{position:absolute;width:0;height:0;overflow:hidden}.app{display:flex;min-height:100vh}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:230px;background:#f0f3e9;border-right:1px solid #e1e6d8;padding:34px 22px 0;display:flex;flex-direction:column}.brand{text-decoration:none;display:flex;align-items:center;gap:8px;font-size:29px;font-weight:650;letter-spacing:-1.6px}.brand svg{width:32px;height:32px;color:#7a8a62;stroke-width:1.4}.brand b{color:#baa875;font-weight:inherit}.brand-caption{font-size:7px;letter-spacing:1.9px;color:#8f9b81;margin:9px 0 34px 6px}.baby-switch{width:100%;display:flex;align-items:center;gap:10px;padding:12px 10px;border:1px solid #dfe5d4;border-radius:11px;background:#f8faf3;text-align:left}.baby-switch>span:nth-child(2){flex:1}.baby-switch strong{display:block;font-size:12px;font-weight:600}.baby-switch small{display:block;margin-top:5px;font-size:9px;color:#929e84}.baby-switch>svg{width:14px;color:#91a17d}.avatar{width:37px;height:37px;background:#e8d7ba;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex-shrink:0}.avatar svg{width:37px;height:37px;stroke:none}.nav-label{font-size:7px;letter-spacing:1.7px;color:#9da78f;margin:34px 11px 15px}.nav{display:grid;gap:6px}.nav button,.settings-link{display:flex;gap:13px;align-items:center;text-align:left;padding:13px 14px;border-radius:7px;color:#86937a;font-size:12px;width:100%}.nav button.active{background:#e2e9d7;color:#5a7048;font-weight:600}.nav button.active:after{content:"";width:5px;height:5px;border-radius:50%;background:#91a677;margin-left:auto}.sidebar-bottom{margin-top:auto;padding-top:45px}.care-card{border:1px solid #dee5d2;background:#eaf0e0;border-radius:11px;padding:17px 14px;margin-bottom:20px}.care-card>svg{color:#93a47e;margin-bottom:12px}.care-card strong{display:block;font-size:10px;font-weight:600}.care-card p{color:#95a087;font-size:9px;line-height:1.9;margin:8px 0 12px}.care-card button{display:flex;align-items:center;gap:5px;padding:0;font-size:9px;color:#748a5f}.care-card button svg{width:13px;height:13px}.parent{display:flex;align-items:center;gap:10px;border-top:1px solid #e0e6d5;padding:20px 2px 24px;margin-top:18px}.parent-initial{background:#e9dfcd;color:#9f8967;width:31px;height:31px;display:grid;place-items:center;border-radius:50%;font-family:Georgia,serif;font-size:15px}.parent strong{font-size:10px;font-weight:600;display:block}.parent small{font-size:8px;color:#9aa68d;display:block;margin-top:4px}.parent>svg{width:15px;color:#a8b598;margin-left:auto}
+    .main{width:calc(100% - 230px);margin-left:230px}.topbar{height:74px;padding:0 40px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.breadcrumbs{font-size:10px;color:#a1aa97;display:flex;align-items:center;gap:12px}.breadcrumbs svg{width:12px}.breadcrumbs span{color:#718064}.top-actions{display:flex;align-items:center;gap:20px}.saved{font-size:9px;color:#9daa90;display:flex;align-items:center;gap:6px}.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#a5b88d}.icon-button{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:6px;color:#8b9b7b}.icon-button:hover{background:#ebf0e2}.top-actions .icon-button{border-left:1px solid var(--line);border-radius:0;padding-left:17px;width:38px}.top-actions .parent-initial{width:29px;height:29px;font-size:13px}.workspace{max-width:1390px;padding:36px 40px 23px;margin:auto}.page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.eyebrow{display:flex;align-items:center;gap:6px;font-size:7px;letter-spacing:1.7px;color:#95a482;font-weight:600;margin-bottom:10px}.eyebrow svg{width:14px;height:14px}h1{font-size:30px;letter-spacing:-1.2px;font-weight:500;line-height:1.4}.hello-sun{display:inline-block;color:#c5b17b;vertical-align:-2px;margin-left:6px}.hello-sun svg{width:27px;height:27px;stroke-width:1.4}.page-heading p{font-size:11px;color:#98a08f;line-height:1.8;margin-top:8px}.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#6c8058;color:white;border:1px solid #65794f;border-radius:7px;padding:12px 16px;font-size:10px;box-shadow:0 2px 3px #4e66320a}.primary svg{width:16px;height:16px}.page-heading>.primary{margin-top:14px;flex-shrink:0}.datebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:21px}.date-nav{display:flex;align-items:center;gap:7px}.date-nav .icon-button{width:23px;height:25px}.date-nav .icon-button svg{width:15px}.date-button{display:flex;align-items:center;gap:6px;background:#fffefa;border:1px solid #e2e8d9;border-radius:6px;padding:7px 12px;font-size:10px}.date-button svg{width:14px;height:14px;color:#91a07f}.date-long{font-size:9px;color:#9aa58d;margin-left:7px}.demo{display:flex;align-items:center;gap:5px;color:#abb19c;font-size:8px}.demo .dot{background:#c9b88c;width:4px;height:4px}.dashboard{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:25px}.left,.right{min-width:0}
+    .hero{position:relative;overflow:hidden;border:1px solid #e0e7d4;background:#eaf0df;border-radius:12px;height:254px}.hero-copy{position:relative;z-index:1;padding:26px}.mini-label{display:flex;align-items:center;gap:5px;font-size:6px;letter-spacing:1.3px;color:#8f9f78;font-weight:600}.mini-label .dot{width:4px;height:4px}.hero h2{font-size:28px;font-weight:450;letter-spacing:-.9px;line-height:1.35;color:#4f6140;margin:17px 0 11px}.hero p{font-size:9px;line-height:1.9;color:#96a183;margin-bottom:18px}.text-link{padding:0;display:inline-flex;align-items:center;gap:7px;font-size:9px;color:#7b8e63;font-weight:500}.text-link svg{width:14px;height:14px}.nursery{position:absolute;right:-5px;bottom:15px;width:53%;height:auto;stroke:none}.hero-caption{position:absolute;right:26px;bottom:16px;color:#a3af91;font-size:5px;letter-spacing:1.6px}.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:25px 0 13px}.section-title h2,h2{font-size:13px;font-weight:600;letter-spacing:-.15px}.section-title>span{font-size:8px;color:#a4ad97}.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.quick{position:relative;text-align:left;border:1px solid;border-radius:10px;padding:15px 13px;display:flex;flex-direction:column;align-items:flex-start;transition:transform .18s}.quick:hover{transform:translateY(-3px)}.quick>svg:first-child{width:25px;height:25px;margin-bottom:14px}.quick strong{font-size:11px;font-weight:500;margin-bottom:6px}.quick small{font-size:7px;white-space:nowrap;color:#a4a391}.quick .plus{position:absolute;right:11px;top:14px;width:14px;height:14px;opacity:.5}.peach{background:#fbf1e7;border-color:#f0e4d7;color:#b78f6d}.lavender{background:#f0edf6;border-color:#e7e2f0;color:#a095b6}.sage{background:#edf2e6;border-color:#e2e9d9;color:#91a37a}.rose{background:#f8ede8;border-color:#efdfd7;color:#bc9686}.quick strong{color:#69735f}.panel{background:#fffefa;border:1px solid var(--line);border-radius:12px;overflow:hidden}.timeline{margin-top:25px}.panel-heading{display:flex;justify-content:space-between;align-items:center;padding:21px 22px 17px;gap:10px}.panel-heading h2{display:flex;align-items:center;gap:7px}.panel-heading p{font-size:8px;color:#a6ae9b;margin-top:7px}.count{font-size:7px;background:#f0f4e8;padding:3px 5px;border-radius:4px;color:#9cae85;font-weight:400}.entries{padding:0 22px}.entry{display:flex;align-items:center;gap:12px;min-height:74px;border-top:1px solid #eff1e9}.entry-time{font-size:10px;color:#8e9c80;width:41px;flex-shrink:0}.entry-time small{display:block;font-size:7px;color:#b2bba6;margin-top:4px}.badge{width:35px;height:35px;display:grid;place-items:center;flex-shrink:0;border-radius:9px}.badge svg{width:18px;height:18px}.entry-copy{min-width:0;flex:1}.entry-copy strong{font-size:10px;font-weight:500;display:block}.entry-copy small{display:block;font-size:8px;color:#a7af9b;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:290px}.entry-value{font-size:9px;color:#9ba78e;white-space:nowrap}.logged{font-size:7px;display:flex;align-items:center;gap:3px;padding:4px 6px;background:#f1f5e9;border-radius:4px;color:#9eaf88}.logged svg{width:10px;height:10px}.earlier{border-top:1px solid #eff1e9;width:100%;padding:13px;font-size:8px;color:#a1ae92;display:flex;align-items:center;justify-content:center;gap:6px}.earlier svg{width:12px;height:12px}
+    .summary .panel-heading{padding:22px 20px 9px}.summary .panel-heading>svg{width:17px;color:#b4bf9e}.summary-row{display:flex;align-items:center;gap:11px;padding:18px 0;border-bottom:1px solid #eef0e7;margin:0 20px}.summary-row .badge{width:39px;height:39px}.summary-copy{flex:1}.summary-copy strong{font-size:23px;font-weight:500;letter-spacing:-.6px}.summary-copy strong span{font-size:10px;font-weight:400;letter-spacing:0;color:#97a287;margin-left:4px}.summary-copy small{display:block;font-size:7px;color:#a9b29b;margin-top:5px}.summary-row>svg{width:13px;color:#b8c2a8}.summary-row:nth-last-child(2){border-bottom:0}.summary-foot{border-top:1px dashed #e2e8d7;padding:15px 0;margin:0 20px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:8px;color:#a3af92}.summary-foot svg{width:12px;height:12px}.sleep-card{background:#eeedf5;border:1px solid #e4e1ee;border-radius:12px;padding:20px;margin-top:20px;color:#9f93b5}.sleep-top{display:flex;align-items:center;gap:9px;margin-bottom:16px}.sleep-top .badge{background:#e5e1ef}.sleep-top .badge svg{width:21px;height:21px}.sleep-top>span{font-size:6px;letter-spacing:1px;color:#aaa1ba}.sleep-top>svg{width:14px;margin-left:auto;color:#b3a9c5}.sleep-card h2{font-size:15px;font-weight:500;color:#81738e;letter-spacing:-.3px}.sleep-card p{font-size:9px;color:#aaa0b7;line-height:1.9;margin:9px 0 19px}.sleep-card button{display:flex;align-items:center;justify-content:center;gap:9px;background:#f8f6fc;border:1px solid #dcd6e9;border-radius:6px;width:100%;padding:11px 12px;font-size:9px;color:#a091b2}.sleep-card button svg{width:14px;height:14px}.sleep-card button svg:first-child{margin-right:auto}.sleep-card button svg:last-child{margin-left:auto}.sleep-clock{font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:3px;margin:0 0 15px;text-align:center}.kind-note{text-align:center;padding:29px 0 12px}.kind-note .leaf-circle{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#f0f3e7;margin:0 auto 12px;color:#a5b391}.leaf-circle svg{width:23px;height:23px;stroke-width:1.3}.kind-note>span{font-size:6px;letter-spacing:1.3px;color:#a9b49b}.kind-note p{font-family:Georgia,serif;font-size:14px;font-style:italic;line-height:1.8;color:#9eaa8e;margin:12px 0}.kind-note>svg{width:13px;color:#b1bf9f}.footer{border-top:1px solid var(--line);margin-top:27px;padding-top:16px;display:flex;justify-content:space-between;color:#acb69f;font-size:7px}.footer>span:first-child{display:flex;align-items:center;gap:5px}.footer svg{width:12px;height:12px}.mobile-nav{display:none}
+    .view[hidden],[hidden]{display:none!important}.filters{display:flex;flex-wrap:wrap;gap:7px;padding:0 22px 20px}.filters button{font-size:10px;color:#96a286;padding:7px 12px;border:1px solid #e2e8d9;border-radius:20px}.filters button.active{background:#e7eedc;color:#6d8257;border-color:#dbe5cc}.full-timeline .entry{min-height:86px}.empty{text-align:center;padding:45px 20px;color:#9eac8e;font-size:12px;line-height:1.8}.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:23px}.stat{padding:23px;display:flex;flex-direction:column;gap:12px}.stat>span:not(.badge){font-size:11px;color:#8c9c7d}.stat>strong{font-size:29px;font-weight:500}.stat>small{font-size:9px;color:#a8b29c}.chart{display:flex;gap:22px;align-items:stretch;height:270px;padding:10px 35px 25px}.chart-day{flex:1;display:flex;flex-direction:column;align-items:center;color:#95a386;font-size:10px;gap:9px}.bar-space{width:100%;flex:1;display:flex;align-items:flex-end;background:#f5f7ef;border-radius:6px;overflow:hidden}.bar{width:100%;background:#d7e1ca;border-radius:6px}.bar.current{background:#9eaf8a}.chart-note{padding:18px 23px;font-size:10px;color:#9fab8e;border-top:1px solid var(--line);line-height:1.8}.memories-intro{display:flex;align-items:center;gap:17px;padding:25px;background:#eaf0df;border:1px solid #e0e7d4;border-radius:12px;color:#91a47b;margin-bottom:22px}.memories-intro>svg{width:30px;height:30px}.memories-intro h2{font-size:16px;color:#788e62;font-weight:500}.memories-intro p{font-size:10px;margin-top:8px}.memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.memory-card{display:flex;flex-direction:column;min-height:260px;padding:25px;background:#faf0e4;border:1px solid #eee3d2;border-radius:12px}.memory-card:nth-child(even){background:#eef1e5;border-color:#e0e7d4}.memory-card>svg{color:#b4a07c;width:28px;height:28px;margin-bottom:25px}.memory-card p{font-family:Georgia,serif;font-size:18px;line-height:1.7;color:#9a8d75;flex:1;overflow-wrap:anywhere}.memory-card small{font-size:8px;color:#b0a78f;margin-top:25px}.add-memory{min-height:260px;border:1px dashed #d9e3cc;border-radius:12px;color:#9dac8e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}.add-memory strong{font-size:12px;font-weight:500}.add-memory small{font-size:9px}.settings-panel{padding:25px;max-width:720px}.settings-row{display:flex;align-items:center;gap:16px;padding:25px 0;width:100%;text-align:left;border-bottom:1px solid var(--line)}.settings-row:last-child{border-bottom:0}.settings-row>svg{color:#9eae8b}.settings-row strong{display:block;font-size:12px;font-weight:500}.settings-row small{display:block;color:#a2ae95;font-size:10px;line-height:1.8;margin-top:6px}.prototype-note{font-size:10px;line-height:1.9;color:#a0ad91;margin:24px 0;max-width:600px}
+    dialog{border:1px solid #e2e8d8;border-radius:17px;padding:28px;background:#fffefa;color:var(--ink);width:450px;max-width:calc(100% - 30px);box-shadow:0 20px 90px #34402c25;max-height:88dvh;overflow:auto}dialog::backdrop{background:#34412e60;backdrop-filter:blur(3px)}.dialog-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:23px}.dialog-heading h2{font-size:21px;letter-spacing:-.6px;font-weight:500}.dialog-heading .eyebrow{font-size:6px;margin-bottom:8px}.dialog-heading>.icon-button{align-self:flex-start}.choose-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choose-grid button{display:flex;align-items:center;gap:12px;padding:16px 13px;border:1px solid #e2e8d8;background:#f8faf3;border-radius:10px;text-align:left;font-size:11px}.dialog-footnote{font-size:10px;line-height:1.8;color:#a1ae91;text-align:center;margin:22px 0 2px}form label{display:block;font-size:11px;color:#8b9c7b;margin-bottom:17px}form input,form select,form textarea{display:block;width:100%;padding:12px;border:1px solid #dee6d2;background:#fafbf6;color:#788c64;border-radius:7px;margin-top:8px;outline:none;font-size:13px;min-height:43px}form input:focus,form select:focus,form textarea:focus{border-color:#9eb48a;box-shadow:0 0 0 2px #edf2e5}form textarea{resize:vertical;line-height:1.7}form textarea::placeholder{color:#b0bba4}.form-row{display:flex;gap:14px}.form-row>label{flex:1;min-width:0}form .primary{width:100%;margin-top:5px}.segmented{display:flex;background:#f0f4e8;padding:4px;gap:4px;border-radius:8px;margin-bottom:20px}.segmented button{flex:1;padding:9px 5px;color:#9daa8d;font-size:10px;border-radius:5px}.segmented .active{background:#fffefa;color:#718a5b;box-shadow:0 1px 5px #45572e08}.toast{position:fixed;bottom:28px;left:calc(50% + 115px);transform:translateX(-50%);background:#637a50;color:#fff;padding:14px 20px;border-radius:9px;box-shadow:0 5px 25px #34432b20;font-size:11px;z-index:100;max-width:85vw;text-align:center}.mockup-label{position:fixed;bottom:7px;right:11px;font-size:6px;letter-spacing:1px;color:#b9c1ae;pointer-events:none}
+    @media(min-width:1500px){.workspace{padding-top:45px}.dashboard{grid-template-columns:minmax(0,1fr) 315px;gap:30px}.hero{height:278px}.hero-copy{padding:30px}.hero h2{font-size:32px}.hero p{font-size:10px}.nursery{width:51%}.quick{padding:18px 16px}.quick small{font-size:8px}.entry{min-height:80px}.summary-row{padding:22px 0}}
+    @media(max-width:1180px){.sidebar{width:200px;padding-left:16px;padding-right:16px}.brand{font-size:26px;gap:5px}.brand-caption{font-size:6px}.main{width:calc(100% - 200px);margin-left:200px}.workspace{padding:30px 25px 22px}.topbar{padding:0 25px}.dashboard{grid-template-columns:minmax(0,1fr) 250px;gap:18px}.hero-copy{padding:25px 20px}.hero h2{font-size:25px}.nursery{right:-30px;width:56%}.quick-grid{gap:8px}.quick{padding:14px 9px}.quick small{font-size:6px}.quick .plus{width:12px;right:8px}.summary-row{gap:9px}.summary-copy strong{font-size:21px}.summary-copy strong span{font-size:9px}.summary-copy small{font-size:6px}.summary-row .badge{width:35px;height:35px}.section-title>span{font-size:7px}.toast{left:calc(50% + 100px)}}
+    @media(max-width:980px) and (min-width:701px){.sidebar{width:180px;padding-left:13px;padding-right:13px}.brand{font-size:23px}.brand svg{width:28px}.brand-caption{font-size:5px}.baby-switch{padding:10px 7px;gap:7px}.baby-switch small{font-size:7px}.baby-switch .avatar{width:30px;height:30px}.main{width:calc(100% - 180px);margin-left:180px}.dashboard{grid-template-columns:1fr}.right{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sleep-card{margin-top:0}.kind-note{grid-column:1/-1}.summary-row{padding:13px 0}.hero{height:254px}.nursery{right:0;width:52%}.saved{display:none}.memory-grid{grid-template-columns:1fr 1fr}.toast{left:calc(50% + 90px)}}
+    @media(max-width:700px){.sidebar{display:none}.main{width:100%;margin-left:0}.topbar{height:62px;padding:0 21px}.breadcrumbs{font-size:9px;gap:8px}.top-actions{gap:12px}.saved{display:none}.top-actions .icon-button{border:0;width:30px;padding:0}.top-actions .parent-initial{width:27px;height:27px}.workspace{padding:25px 20px 100px}.page-heading{align-items:flex-start;gap:8px;margin-bottom:23px}.eyebrow{font-size:6px;letter-spacing:1.3px;margin-bottom:9px}.eyebrow svg{width:12px;height:12px}h1{font-size:24px;letter-spacing:-.9px}.hello-sun{margin-left:2px}.hello-sun svg{width:22px;height:22px}.page-heading p{font-size:9px;max-width:270px;margin-top:8px}.page-heading>.primary{width:37px;height:37px;padding:0;font-size:0;gap:0;flex-shrink:0;margin-top:25px;border-radius:9px}.page-heading>.primary svg{width:19px;height:19px}.datebar{margin-bottom:18px}.date-nav{gap:3px}.date-button{font-size:9px;padding:7px 10px}.date-long{font-size:8px;margin-left:5px}.demo{display:none}.dashboard{grid-template-columns:1fr;gap:20px}.hero{height:230px}.hero-copy{padding:23px 20px}.mini-label{font-size:5px;letter-spacing:1px}.hero h2{font-size:25px;margin:16px 0 10px}.hero p{font-size:8px;margin-bottom:15px}.hero .text-link{font-size:8px}.nursery{width:55%;right:-25px;bottom:15px}.hero-caption{font-size:4px;right:15px;letter-spacing:1px}.section-title{margin:24px 0 12px}.section-title h2{font-size:12px}.section-title>span{font-size:6px}.quick-grid{gap:8px}.quick{padding:13px 9px}.quick>svg:first-child{width:23px;height:23px;margin-bottom:12px}.quick strong{font-size:10px}.quick small{font-size:5.5px}.quick .plus{width:11px;height:11px;top:12px;right:7px}.timeline{margin-top:22px}.panel-heading{padding:19px 16px 16px}.panel-heading h2{font-size:12px}.panel-heading p{font-size:7px}.panel-heading .text-link{font-size:8px}.entries{padding:0 15px}.entry{gap:9px;min-height:73px}.entry-time{width:33px;font-size:9px}.entry-time small{font-size:6px}.badge{width:31px;height:31px;border-radius:8px}.badge svg{width:16px;height:16px}.entry-copy strong{font-size:9px}.entry-copy small{font-size:7px;max-width:140px}.entry-value{font-size:8px}.logged{font-size:6px;padding:4px;gap:2px}.logged svg{width:9px;height:9px}.earlier{font-size:7px}.summary .panel-heading{padding:21px 20px 10px}.summary-row{padding:15px 0;gap:12px}.summary-copy strong{font-size:23px}.summary-copy strong span{font-size:10px}.summary-copy small{font-size:8px}.summary-row .badge{width:39px;height:39px}.sleep-card{padding:23px;margin-top:19px}.sleep-card h2{font-size:18px}.sleep-card p{font-size:10px}.sleep-top>span{font-size:7px}.sleep-card button{font-size:10px}.kind-note{padding-top:25px}.footer{justify-content:center;margin-top:18px;font-size:7px}.footer>span:last-child{display:none}.mobile-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#f9faf5f5;backdrop-filter:blur(12px);border-top:1px solid #dfe6d4;padding:12px 8px calc(13px + env(safe-area-inset-bottom));z-index:50}.mobile-nav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:#a8b69b;font-size:7px;width:20%;padding:3px}.mobile-nav svg{width:20px;height:20px}.mobile-nav .active{color:#6e8657}.mobile-nav .active:before{content:"";position:absolute;top:-13px;height:2px;width:22px;background:#8fa777;border-radius:2px}.stat-grid{gap:10px}.stat{padding:16px 12px;gap:10px}.stat>span:not(.badge){font-size:9px}.stat>strong{font-size:22px}.stat>small{font-size:7px}.chart{gap:12px;padding:10px 20px 23px;height:230px}.chart-day{font-size:8px}.chart-note{font-size:8px;padding:15px}.filters{padding:0 14px 17px;gap:5px}.filters button{font-size:8px;padding:7px 10px}.full-timeline .entry-copy small{max-width:130px}.memories-intro{padding:22px 18px;gap:13px}.memories-intro h2{font-size:13px;line-height:1.6}.memories-intro p{font-size:9px;line-height:1.7}.memories-intro>svg{width:25px;height:25px}.memory-grid{grid-template-columns:1fr;gap:15px}.memory-card,.add-memory{min-height:230px}.settings-panel{padding:22px 17px}.settings-row{gap:13px}.settings-row strong{font-size:11px}.settings-row small{font-size:9px}.prototype-note{font-size:9px}dialog{padding:25px 21px}.dialog-heading h2{font-size:20px}.form-row{flex-direction:column;gap:0}form input,form textarea,form select{font-size:16px}.choose-grid button{padding:15px 10px;gap:8px;font-size:10px}.toast{bottom:83px;left:50%;font-size:10px;width:max-content;max-width:90vw}.mockup-label{display:none}}
+    .nursery{max-height:225px}
+    :root{color-scheme:light dark;--ink:light-dark(#354330,#e0e6d9);--line:light-dark(#e6eadf,#374131);--paper:light-dark(#f9faf6,#191e18)}
+    :root[data-theme="light"]{color-scheme:light}
+    :root[data-theme="dark"]{color-scheme:dark}
+    .sidebar{background:light-dark(#f0f3e9,#20271d);border-color:var(--line)}
+    .baby-switch{background:light-dark(#f8faf3,#293125);border-color:var(--line)}
+    .nav button.active{background:light-dark(#e2e9d7,#35432b);color:light-dark(#5a7048,#c0d5aa)}
+    .care-card{background:light-dark(#eaf0e0,#293323);border-color:var(--line)}
+    .parent,.entry,.settings-row,.chart-note,.earlier{border-color:var(--line)}
+    .brand svg,.care-card>svg,.settings-row>svg{color:light-dark(#93a47e,#b0c49a)}
+    .brand-caption,.baby-switch small,.nav-label,.parent small,.breadcrumbs,.saved,.date-long,.section-title>span,.panel-heading p,.entry-time,.entry-copy small,.summary-copy small,.summary-foot,.demo,.hero-caption,.footer,.prototype-note,.settings-row small,.dialog-footnote,.memory-card small{color:light-dark(#9da78f,#a6b29a)}
+    .nav button,.settings-link,.icon-button,.care-card p,.care-card button,.breadcrumbs span,.text-link{color:light-dark(#86937a,#b1c19f)}
+    .icon-button:hover{background:light-dark(#ebf0e2,#35412c)}
+    .page-heading p,.eyebrow,.mini-label{color:light-dark(#98a08f,#a9b79b)}
+    .date-button,.panel,dialog{background:light-dark(#fffefa,#242b20);border-color:var(--line)}
+    .hero,.memories-intro{background:light-dark(#eaf0df,#2c3823);border-color:light-dark(#e0e7d4,#405131)}
+    .hero h2,.memories-intro h2{color:light-dark(#4f6140,#d2e0c1)}
+    .hero p,.memories-intro{color:light-dark(#96a183,#b4c29f)}
+    .peach{background:light-dark(#fbf1e7,#382c23);border-color:light-dark(#f0e4d7,#504033);color:light-dark(#b78f6d,#d6ad88)}
+    .lavender{background:light-dark(#f0edf6,#302b3b);border-color:light-dark(#e7e2f0,#494055);color:light-dark(#a095b6,#c0aed9)}
+    .sage{background:light-dark(#edf2e6,#2d3724);border-color:light-dark(#e2e9d9,#435236);color:light-dark(#91a37a,#b6ca9d)}
+    .rose{background:light-dark(#f8ede8,#392b28);border-color:light-dark(#efdfd7,#53403a);color:light-dark(#bc9686,#d5ab9b)}
+    .quick strong{color:light-dark(#69735f,#d0d9c5)}
+    .quick small,.entry-value{color:light-dark(#a4a391,#b7bda9)}
+    .count,.logged{background:light-dark(#f0f4e8,#34422a);color:light-dark(#9cae85,#b9cca4)}
+    .summary-copy strong span,.stat>span:not(.badge),.stat>small{color:light-dark(#97a287,#b1bea1)}
+    .summary-foot{border-color:var(--line)}
+    .sleep-card{background:light-dark(#eeedf5,#2b2735);border-color:light-dark(#e4e1ee,#453d53);color:light-dark(#9f93b5,#c5b5dc)}
+    .sleep-top .badge{background:light-dark(#e5e1ef,#3a3248)}
+    .sleep-top>span,.sleep-top>svg,.sleep-card p{color:light-dark(#aaa0b7,#bdb0cf)}
+    .sleep-card h2{color:light-dark(#81738e,#ded1eb)}
+    .sleep-card button{background:light-dark(#f8f6fc,#383043);border-color:light-dark(#dcd6e9,#554762);color:light-dark(#a091b2,#d0bfe3)}
+    .kind-note .leaf-circle{background:light-dark(#f0f3e7,#2c3623);color:light-dark(#a5b391,#b5c99d)}
+    .kind-note>span,.kind-note p{color:light-dark(#9eaa8e,#b1c29d)}
+    .mobile-nav{background:light-dark(#f9faf5f5,#20271df5);border-color:var(--line)}
+    .mobile-nav button{color:light-dark(#a8b69b,#a4b396)}
+    .mobile-nav .active{color:light-dark(#6e8657,#c0d6aa)}
+    .filters button{border-color:var(--line);color:light-dark(#96a286,#b4c2a3)}
+    .filters button.active{background:light-dark(#e7eedc,#35442a);border-color:light-dark(#dbe5cc,#4a5d3b);color:light-dark(#6d8257,#c6dbaf)}
+    .bar-space{background:light-dark(#f5f7ef,#303929)}
+    .bar{background:light-dark(#d7e1ca,#5c704b)}
+    .bar.current{background:light-dark(#9eaf8a,#a0bc81)}
+    .chart-day,.chart-note{color:light-dark(#95a386,#b4c3a2)}
+    .memory-card{background:light-dark(#faf0e4,#352e23);border-color:light-dark(#eee3d2,#4c4231)}
+    .memory-card:nth-child(even){background:light-dark(#eef1e5,#2c3424);border-color:light-dark(#e0e7d4,#414e34)}
+    .memory-card p{color:light-dark(#9a8d75,#d0c2a8)}
+    .add-memory{border-color:light-dark(#d9e3cc,#526244);color:light-dark(#9dac8e,#b3c69d)}
+    .choose-grid button{background:light-dark(#f8faf3,#2d3626);border-color:var(--line)}
+    form label{color:light-dark(#8b9c7b,#b3c79c)}
+    form input,form select,form textarea,.theme-select{background:light-dark(#fafbf6,#1f271b);color:light-dark(#788c64,#d3dfc5);border-color:light-dark(#dee6d2,#4b5c3c)}
+    form input:focus,form select:focus,form textarea:focus{box-shadow:0 0 0 2px light-dark(#edf2e5,#35442a)}
+    .segmented{background:light-dark(#f0f4e8,#303b26)}
+    .segmented .active{background:light-dark(#fffefa,#455737);color:light-dark(#718a5b,#dae9ca)}
+    dialog::backdrop{background:light-dark(#34412e60,#090d09a6)}
+    .appearance-row{flex-wrap:wrap}
+    .appearance-row>span{flex:1;min-width:150px}
+    .theme-select{font:inherit;font-size:12px;border:1px solid;border-radius:7px;padding:10px 12px;min-height:44px;cursor:pointer}
+    .theme-select:focus-visible{outline:3px solid #a6b492;outline-offset:3px}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3Zm6 10v-7h6v7"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="chart-icon" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15v-4m5 4V7m5 8v-6"/></symbol>
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15"/><path d="M16 9c-2-2-3 1 0 3 3-2 2-5 0-3Z"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#f3f5ed"/><circle cx="16" cy="12" r="2" fill="#f3f5ed"/><circle cx="9" cy="18" r="2" fill="#f3f5ed"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20 4 12C-2 4 9 0 12 7c3-7 14-3 8 5Z"/></symbol>
+    <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></symbol>
+    <symbol id="milk" viewBox="0 0 24 24"><path d="m10 3 3-1 2 4-5 2-2-3Zm0 5L4 14c-2 3 3 8 6 6l7-6c2-2 1-4-1-6l-1-2"/><path d="m7 11 3 3m0-6 3 3m-9 3 3 3"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="diaper" viewBox="0 0 24 24"><path d="M3 6h18l-2 11-7 4-7-4Zm0 3h18M4 12c4-1 7 3 8 8m8-8c-4-1-7 3-8 8"/></symbol>
+    <symbol id="pump" viewBox="0 0 24 24"><path d="M9 10V4h7v3h-4v3m-5 4h9v7H7Zm2-4h5l2 4H7Z"/><path d="M16 6h4v5m0 0c-4 0-4 6 0 6s4-6 0-6Z"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path d="M12 22V10m0 7C3 18 2 11 2 11c8-1 10 6 10 6Zm0-5C12 3 21 3 21 3c1 8-9 9-9 9Z"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4Zm5 3h4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol>
+    <symbol id="up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 11h16m-11 4h1m4 0h1"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="sparkles" viewBox="0 0 24 24"><path d="m12 3 2 6 6 3-6 2-2 7-3-7-6-2 6-3Zm7-1v4m-2-2h4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="baby" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#e7d8bd"/><path d="M4 40c1-12 8-16 16-16s15 4 16 16" fill="#f9f6e9"/><ellipse cx="20" cy="18" rx="11" ry="12" fill="#efc7a6"/><path d="M9 16C8 3 29-1 31 15c-5 0-8-4-11-6-2 3-6 7-11 7Z" fill="#8a6546"/><path d="M14 19q2-2 4 0m5 0q2-2 4 0m-9 6q2 2 5 0" stroke="#996f52" stroke-width="1" fill="none"/></symbol>
+  </svg>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#today"><svg><use href="#sun"/></svg><span>little days<b>.</b></span></a>
+      <span class="brand-caption">BIG LOVE. LITTLE MOMENTS.</span>
+      <button class="baby-switch" data-action="profile"><span class="avatar"><svg><use href="#baby"/></svg></span><span><strong>Oliver</strong><small>12 weeks, 3 days old</small></span><svg><use href="#down"/></svg></button>
+      <span class="nav-label">YOUR LITTLE WORLD</span>
+      <nav class="nav" aria-label="Main navigation">
+        <button data-view="today" class="active"><svg><use href="#home"/></svg>Today</button>
+        <button data-view="timeline"><svg><use href="#clock"/></svg>Timeline</button>
+        <button data-view="insights"><svg><use href="#chart-icon"/></svg>Insights</button>
+        <button data-view="memories"><svg><use href="#book"/></svg>Memories</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="care-card"><svg><use href="#users"/></svg><strong>A little easier, together.</strong><p>A shared rhythm starts with<br>the people who care.</p><button data-action="caregivers">Your circle of care <svg><use href="#up-right"/></svg></button></div>
+        <button class="settings-link" data-view="settings"><svg><use href="#settings"/></svg>Settings</button>
+        <div class="parent"><span class="parent-initial">J</span><span><strong>Jamie</strong><small>Oliver’s biggest fan</small></span><svg><use href="#heart"/></svg></div>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar"><div class="breadcrumbs">Your little world <svg><use href="#right"/></svg><span id="breadcrumb">Today</span></div><div class="top-actions"><span class="saved"><span class="dot"></span> A calm little space for your family</span><button class="icon-button" aria-label="Reminders" data-action="reminders"><svg><use href="#bell"/></svg></button><span class="parent-initial">J</span></div></header>
+      <main class="workspace">
+        <section class="page-heading"><div><div class="eyebrow"><svg><use href="#sun"/></svg>A LITTLE MORE IN RHYTHM</div><h1 id="page-title">Good morning, Jamie <span class="hello-sun"><svg><use href="#sun"/></svg></span></h1><p id="page-subtitle">Here’s how Oliver’s day is unfolding. You’re doing beautifully.</p></div><button class="primary" data-action="add" aria-label="Log activity"><svg><use href="#plus"/></svg><span id="add-label">Log activity</span></button></section>
+        <div class="datebar" id="datebar"><div class="date-nav"><button class="icon-button" aria-label="Previous day" data-day="-1"><svg><use href="#left"/></svg></button><button class="date-button" data-day="0"><svg><use href="#calendar"/></svg><span id="date-short">Today</span></button><button class="icon-button" aria-label="Next day" data-day="1"><svg><use href="#right"/></svg></button><span class="date-long" id="date-long">Tuesday, May 19</span></div><span class="demo"><span class="dot"></span>A little peek with demo data</span></div>
+        <div class="view" id="view-today">
+          <div class="dashboard">
+            <div class="left">
+              <section class="hero"><div class="hero-copy"><span class="mini-label"><span class="dot"></span>YOUR LITTLE ONE, AT A GLANCE</span><h2>Small moments.<br>A beautiful little day.</h2><p>A feed, a nap, a fresh start.<br>We’ll help you keep the little things together.</p><button class="text-link" data-view="timeline">See Oliver’s day <svg><use href="#arrow"/></svg></button></div>
+                <svg class="nursery" viewBox="0 0 370 240" aria-hidden="true">
+                  <ellipse cx="218" cy="221" rx="136" ry="8" fill="#dce5cc"/>
+                  <path d="M314 54v153m-11 0h22" stroke="#a1ad8c" stroke-width="3"/><path d="M284 82h60l-10-47h-40Z" fill="#e1d7b6"/><path d="M284 82h60" stroke="#c7bb96" stroke-width="2"/>
+                  <path d="M89 205v-63m0 38c-26-1-30-24-30-24 23 0 30 24 30 24Zm0-17c24-3 26-25 26-25-24 2-26 25-26 25Z" fill="#9ba98a"/><path d="m73 192 5 27h22l5-27Z" fill="#ceba9b"/>
+                  <path d="M151 132V99m124 33V99" stroke="#b89971" stroke-width="5"/><path d="M152 130q62-36 121 0v54H152Z" fill="#faf7e9"/>
+                  <ellipse cx="222" cy="119" rx="17" ry="13" fill="#ebc9a7"/><path d="M173 132q22-31 50-7l26 7" fill="#b9c8a4"/>
+                  <path d="M145 135h137v59H145Z" fill="#e1c29b"/><path d="M156 144v40m19-40v40m19-40v40m19-40v40m19-40v40m19-40v40m19-40v40" stroke="#f8e7d0" stroke-width="6"/><path d="M147 139h134m-134 53h134m-124 0-7 25m121-25 7 25" stroke="#b69a73" stroke-width="5"/>
+                  <path d="M179 74V63q0-24 24-24h58m-22 0v23m-24-23v35" stroke="#a7b493" stroke-width="2"/>
+                  <path d="m239 59 3 6 6 1-4 4 1 7-6-3-6 3 1-7-5-4 7-1Z" fill="#cbb984"/><path d="M215 70c-11 7-4 20 6 15-10-1-12-9-6-15" fill="#cbb984"/>
+                  <path d="M125 85h12m-6-6v12m151 22h9m-4-5v10" stroke="#b0bd97" stroke-width="1.5"/><circle cx="155" cy="61" r="2.5" fill="#bdc8a6"/><circle cx="299" cy="144" r="2.5" fill="#bdc8a6"/>
+                </svg><span class="hero-caption">GROWING, ONE DAY AT A TIME</span>
+              </section>
+              <section><div class="section-title"><h2>A little quick log</h2><span>Less tapping. More time together.</span></div><div class="quick-grid">
+                <button class="quick peach" data-log="feeding"><svg><use href="#milk"/></svg><strong>Feeding</strong><small>A full little tummy</small><svg class="plus"><use href="#plus"/></svg></button>
+                <button class="quick lavender" data-log="sleep"><svg><use href="#moon"/></svg><strong>Sleep</strong><small>Sweet dreams</small><svg class="plus"><use href="#plus"/></svg></button>
+                <button class="quick sage" data-log="diaper"><svg><use href="#diaper"/></svg><strong>Diaper</strong><small>Fresh &amp; comfy</small><svg class="plus"><use href="#plus"/></svg></button>
+                <button class="quick rose" data-log="pumping"><svg><use href="#pump"/></svg><strong>Pumping</strong><small>A little for later</small><svg class="plus"><use href="#plus"/></svg></button>
+              </div></section>
+              <section class="panel timeline"><div class="panel-heading"><div><h2>The little timeline <span class="count" id="entry-count">8</span></h2><p>Every moment, all in one place.</p></div><button class="text-link" data-view="timeline">View all <svg><use href="#up-right"/></svg></button></div><div class="entries" id="home-entries"></div><button class="earlier" data-view="timeline">See earlier activities <svg><use href="#down"/></svg></button></section>
+            </div>
+            <aside class="right">
+              <section class="panel summary"><div class="panel-heading"><h2>Today at a glance</h2><svg><use href="#sun"/></svg></div>
+                <div class="summary-row"><span class="badge peach"><svg><use href="#milk"/></svg></span><span class="summary-copy"><strong><b id="feed-count" style="font-weight:inherit">3</b><span>feeds</span></strong><small>Little tummy, lots of love</small></span><svg><use href="#right"/></svg></div>
+                <div class="summary-row"><span class="badge lavender"><svg><use href="#moon"/></svg></span><span class="summary-copy"><strong><b id="sleep-total" style="font-weight:inherit">5h 25m</b><span>of sleep</span></strong><small id="sleep-caption">2 peaceful stretches</small></span><svg><use href="#right"/></svg></div>
+                <div class="summary-row"><span class="badge sage"><svg><use href="#diaper"/></svg></span><span class="summary-copy"><strong><b id="diaper-count" style="font-weight:inherit">3</b><span>changes</span></strong><small>Keeping things fresh</small></span><svg><use href="#right"/></svg></div>
+                <div class="summary-foot"><svg><use href="#heart"/></svg>The little things add up.</div>
+              </section>
+              <section class="sleep-card"><div class="sleep-top"><span class="badge"><svg><use href="#moon"/></svg></span><span id="sleep-tag">A MOMENT OF CALM</span><svg><use href="#sparkles"/></svg></div><h2 id="sleep-title">Time for a little rest?</h2><p id="sleep-description">Settle in, start a timer, and let us<br>keep an eye on the clock.</p><div class="sleep-clock" id="sleep-clock" role="timer" hidden>00:00:00</div><button id="sleep-button"><svg><use href="#moon"/></svg><span>Start sleep timer</span><svg><use href="#arrow"/></svg></button></section>
+              <section class="kind-note"><div class="leaf-circle"><svg><use href="#leaf"/></svg></div><span>A LITTLE REMINDER FOR YOU</span><p>You don’t have to do it all.<br>You’re already their whole world.</p><svg><use href="#heart"/></svg></section>
+            </aside>
+          </div>
+          <footer class="footer"><span><svg><use href="#leaf"/></svg>Made for the beautifully messy days.</span><span>A little less tracking. A little more being.</span></footer>
+        </div>
+        <div class="view" id="view-timeline" hidden><section class="panel full-timeline"><div class="panel-heading"><div><h2>Oliver’s daily story</h2><p>One day. All the little things.</p></div><button class="icon-button" data-action="export" aria-label="Export demo entries"><svg><use href="#download"/></svg></button></div><div class="filters"><button class="active" data-filter="all">All activities</button><button data-filter="feeding">Feeding</button><button data-filter="sleep">Sleep</button><button data-filter="diaper">Diaper</button><button data-filter="pumping">Pumping</button></div><div class="entries" id="all-entries"></div></section></div>
+        <div class="view" id="view-insights" hidden><div class="stat-grid"><div class="panel stat"><span class="badge peach"><svg><use href="#milk"/></svg></span><span>Feeding</span><strong id="insight-feeds">3</strong><small>Feeds recorded today</small></div><div class="panel stat"><span class="badge lavender"><svg><use href="#moon"/></svg></span><span>Sleep</span><strong id="insight-sleep">5h 25m</strong><small>Time spent dreaming</small></div><div class="panel stat"><span class="badge sage"><svg><use href="#diaper"/></svg></span><span>Diapers</span><strong id="insight-diapers">3</strong><small>Fresh little starts</small></div></div><section class="panel"><div class="panel-heading"><div><h2>A week of little rhythms</h2><p>Feeding sessions · Illustrative sample data</p></div><span class="demo"><span class="dot"></span>Feeds</span></div><div class="chart" id="chart"></div><p class="chart-note">Every baby has their own rhythm. These sample patterns are not targets or medical guidance.</p></section></div>
+        <div class="view" id="view-memories" hidden><div class="memories-intro"><svg><use href="#book"/></svg><div><h2>Ordinary moments. Extraordinary love.</h2><p>No milestone is too small to keep.</p></div></div><div class="memory-grid" id="memory-grid"></div></div>
+        <div class="view" id="view-settings" hidden><section class="panel settings-panel"><h2>Your little family</h2><button class="settings-row" data-action="profile"><span class="avatar"><svg><use href="#baby"/></svg></span><span><strong>Oliver</strong><small>12 weeks, 3 days old · Sample baby profile</small></span></button><div class="settings-row appearance-row"><svg><use href="#moon"/></svg><span><strong><label for="theme-select">Appearance</label></strong><small>Follow your device, or choose your own little mood.</small></span><select id="theme-select" class="theme-select"><option value="system">System (default)</option><option value="light">Light</option><option value="dark">Dark</option></select></div><div class="settings-row"><svg><use href="#heart"/></svg><span><strong>A little privacy, a lot of care</strong><small>This standalone mockup uses sample data. Nothing is sent to a server.</small></span></div><button class="settings-row" data-action="export"><svg><use href="#download"/></svg><span><strong>Export demo entries</strong><small>Download the sample activities as a JSON file.</small></span></button><button class="settings-row" data-action="reminders"><svg><use href="#bell"/></svg><span><strong>Gentle reminders</strong><small>A preview of a calmer way to remember.</small></span></button></section><p class="prototype-note">This is a UI concept, not a connected tracking app. You can try logging an activity, start a sleep timer, explore the timeline, and save a memory. Demo entries reset when you refresh; your appearance preference is saved on this browser.</p></div>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-view="today"><svg><use href="#home"/></svg>Today</button><button data-view="timeline"><svg><use href="#clock"/></svg>Timeline</button><button data-view="insights"><svg><use href="#chart-icon"/></svg>Insights</button><button data-view="memories"><svg><use href="#book"/></svg>Memories</button><button data-view="settings"><svg><use href="#settings"/></svg>Settings</button></nav>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><div><div class="eyebrow">ONE LITTLE MOMENT</div><h2 id="dialog-title">What’s happening?</h2></div><button class="icon-button" id="close-dialog" aria-label="Close dialog"><svg><use href="#close"/></svg></button></div><div id="dialog-content"></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <span class="mockup-label">LITTLE DAYS · INTERACTIVE UI CONCEPT</span>
+  <script>
+    const $ = selector => document.querySelector(selector);
+    $('#theme-select').value = themePreference;
+    $('#theme-select').addEventListener('change', event => {
+      themePreference = event.target.value;
+      applyTheme();
+      try {
+        localStorage.setItem(themeKey, themePreference);
+      } catch (error) {
+        console.error('Unable to save appearance preference:', error);
+        toast('Appearance changed, but could not be saved for your next visit.');
+      }
+    });
+    const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+    const types = {
+      feeding:{label:'Feeding',icon:'milk',color:'peach'},
+      sleep:{label:'Sleep',icon:'moon',color:'lavender'},
+      diaper:{label:'Diaper',icon:'diaper',color:'sage'},
+      pumping:{label:'Pumping',icon:'pump',color:'rose'}
+    };
+    const entries = [
+      {kind:'feeding',time:'09:30',title:'Breastfeeding',detail:'Left side · A happy, unhurried feed',duration:18},
+      {kind:'diaper',time:'09:10',title:'Diaper change',detail:'Wet & dirty',duration:0},
+      {kind:'sleep',time:'07:45',title:'Morning nap',detail:'In the bassinet',duration:75},
+      {kind:'feeding',time:'07:15',title:'Breastfeeding',detail:'Right side',duration:22},
+      {kind:'diaper',time:'07:00',title:'Diaper change',detail:'Wet',duration:0},
+      {kind:'feeding',time:'04:30',title:'Bottle',detail:'Breast milk',amount:120,duration:0},
+      {kind:'diaper',time:'04:20',title:'Diaper change',detail:'Wet',duration:0},
+      {kind:'sleep',time:'00:10',title:'Night sleep',detail:'A peaceful little stretch',duration:250}
+    ];
+    const memories = [
+      {text:'That sleepy little smile after a feed. The best part of the day.',date:'May 19, 2026'},
+      {text:'Found his hands today. Absolutely fascinated by those tiny fingers.',date:'May 18, 2026'}
+    ];
+    let activeView='today',filter='all',dayOffset=0,sleepStart=null,timerInterval=null,toastTimeout;
+    const duration = minutes => minutes >= 60 ? `${Math.floor(minutes/60)}h${minutes%60?` ${minutes%60}m`:''}` : `${minutes}m`;
+    const escapeHtml = text => String(text).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').hidden=true,4200)}
+    function entryHtml(entry){
+      const type=types[entry.kind],hours=Number(entry.time.split(':')[0]),minutes=entry.time.split(':')[1];
+      return `<div class="entry"><span class="entry-time">${hours%12||12}:${minutes}<small>${hours>=12?'PM':'AM'}</small></span><span class="badge ${type.color}">${icon(type.icon)}</span><span class="entry-copy"><strong>${escapeHtml(entry.title)}</strong><small>${escapeHtml(entry.detail)}</small></span><span class="entry-value">${entry.duration?duration(entry.duration):entry.amount?`${entry.amount} ml`:`<span class="logged">${icon('check')}Logged</span>`}</span></div>`;
+    }
+    function render(){
+      const daily=dayOffset===0?[...entries].sort((a,b)=>b.time.localeCompare(a.time)):[];
+      const feeds=daily.filter(e=>e.kind==='feeding').length, sleep=daily.filter(e=>e.kind==='sleep').reduce((n,e)=>n+e.duration,0),diapers=daily.filter(e=>e.kind==='diaper').length;
+      $('#home-entries').innerHTML=daily.slice(0,4).map(entryHtml).join('')||'<p class="empty">A fresh little page.<br>No sample activities on this day.</p>';
+      const filtered=daily.filter(e=>filter==='all'||e.kind===filter);
+      $('#all-entries').innerHTML=filtered.map(entryHtml).join('')||'<p class="empty">Nothing here just yet.<br>Try another activity or log a little moment.</p>';
+      $('#entry-count').textContent=daily.length;
+      $('#feed-count').textContent=feeds;$('#sleep-total').textContent=duration(sleep);$('#diaper-count').textContent=diapers;
+      $('#sleep-caption').textContent=`${daily.filter(e=>e.kind==='sleep').length} peaceful stretches`;
+      $('#insight-feeds').textContent=feeds;$('#insight-sleep').textContent=duration(sleep);$('#insight-diapers').textContent=diapers;
+      $('#date-short').textContent=dayOffset===0?'Today':dayOffset===-1?'Yesterday':new Date(2026,4,19+dayOffset).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      $('#date-long').textContent=new Date(2026,4,19+dayOffset).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+      $('#memory-grid').innerHTML=memories.map((memory,i)=>`<article class="memory-card">${icon(i%2?'sun':'leaf')}<p>${escapeHtml(memory.text)}</p><small>${escapeHtml(memory.date)}</small></article>`).join('')+`<button class="add-memory" data-action="memory">${icon('plus')}<strong>Keep a little moment</strong><small>The first giggle. The sleepy cuddles.</small></button>`;
+      $('#chart').innerHTML=[6,7,5,8,6,7,feeds].map((n,i)=>`<div class="chart-day"><span>${n}</span><div class="bar-space"><div class="bar ${i===6?'current':''}" style="height:${n/10*100}%"></div></div><span>${['Wed','Thu','Fri','Sat','Sun','Mon','Tue'][i]}</span></div>`).join('');
+    }
+    function navigate(view){
+      activeView=view;document.querySelectorAll('.view').forEach(el=>el.hidden=el.id!==`view-${view}`);
+      document.querySelectorAll('[data-view]').forEach(el=>{el.classList.toggle('active',el.dataset.view===view);if(el.closest('nav')){if(el.dataset.view===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}});
+      const titles={today:'Good morning, Jamie',timeline:'Every little moment',insights:'Finding your rhythm',memories:'Little moments. Big love.',settings:'Make yourself at home'};
+      const subtitles={today:'Here’s how Oliver’s day is unfolding. You’re doing beautifully.',timeline:'The whole day, in one calm place.',insights:'A gentle look at the patterns in your little one’s days.',memories:'A place for the little things you never want to forget.',settings:'Your family, your preferences, your space.'};
+      $('#page-title').textContent=titles[view];if(view==='today')$('#page-title').insertAdjacentHTML('beforeend',` <span class="hello-sun">${icon('sun')}</span>`);
+      $('#page-subtitle').textContent=subtitles[view];$('#breadcrumb').textContent=view[0].toUpperCase()+view.slice(1);
+      $('#datebar').hidden=['memories','settings'].includes(view);
+      $('#add-label').textContent=view==='memories'?'Save a moment':'Log activity';
+      $('[data-action="add"]').setAttribute('aria-label',view==='memories'?'Save a moment':'Log activity');
+      render();
+    }
+    function showDialog(title,content){$('#dialog-title').textContent=title;$('#dialog-content').innerHTML=content;if(!$('#dialog').open)$('#dialog').showModal()}
+    function choose(){showDialog('What’s happening?',`<div class="choose-grid">${Object.entries(types).map(([key,type])=>`<button data-log="${key}"><span class="badge ${type.color}">${icon(type.icon)}</span>${type.label}</button>`).join('')}</div><p class="dialog-footnote">Less to remember. More room for the good stuff.</p>`)}
+    function log(kind){
+      const type=types[kind];
+      let fields='';
+      if(kind==='feeding')fields='<label>Feeding type<select name="detail"><option>Breastfeeding · Left side</option><option>Breastfeeding · Right side</option><option>Bottle · Breast milk</option><option>Bottle · Formula</option></select></label>';
+      if(kind==='sleep')fields='<label>Sleep type<select name="detail"><option>Nap</option><option>Night sleep</option></select></label>';
+      if(kind==='diaper')fields='<label>Diaper type<select name="detail"><option>Wet</option><option>Dirty</option><option>Wet &amp; dirty</option></select></label>';
+      if(kind==='pumping')fields='<label>Which side?<select name="detail"><option>Both sides</option><option>Left side</option><option>Right side</option></select></label>';
+      const measure=kind==='diaper'?'':`<label id="measure-label">${kind==='pumping'?'Amount (ml)':'Duration (minutes)'}<input name="measure" type="number" min="1" max="${kind==='pumping'?'2000':'1440'}" value="${kind==='pumping'?120:kind==='sleep'?45:15}" required></label>`;
+      showDialog(`Log ${type.label.toLowerCase()}`,`<form id="log-form" data-kind="${kind}">${fields}<div class="form-row"><label>When<input name="time" type="time" value="10:00" required></label>${measure}</div><label>A little note <span style="color:#b4bea8">(optional)</span><textarea name="note" rows="3" maxlength="400" placeholder="Anything you’d like to remember…"></textarea></label><button class="primary" type="submit">${icon('check')}Save activity</button></form><p class="dialog-footnote">Just a preview. Entries reset when you refresh.</p>`);
+    }
+    function showMemory(){showDialog('Keep this little moment',`<form id="memory-form"><label>What would you love to remember?<textarea name="memory" rows="5" required maxlength="1000" placeholder="Today, you gave us the biggest little smile…"></textarea></label><button type="submit" class="primary">${icon('heart')}Save this moment</button></form><p class="dialog-footnote">Demo only. Memories reset when you refresh.</p>`)}
+    document.addEventListener('click',event=>{
+      const button=event.target.closest('button');if(!button)return;
+      if(button.dataset.view){navigate(button.dataset.view);return}
+      if(button.dataset.log){log(button.dataset.log);return}
+      if(button.dataset.filter){filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(el=>el.classList.toggle('active',el.dataset.filter===filter));render();return}
+      if(button.dataset.day!==undefined){dayOffset=Number(button.dataset.day)===0?0:dayOffset+Number(button.dataset.day);render();return}
+      const action=button.dataset.action;
+      if(action==='add'){activeView==='memories'?showMemory():choose()}
+      if(action==='memory')showMemory();
+      if(action==='profile')showDialog('Meet your little one',`<div style="display:flex;justify-content:center;margin:10px 0 20px"><span class="avatar" style="width:76px;height:76px"><svg style="width:76px;height:76px"><use href="#baby"/></svg></span></div><h2 style="text-align:center;font-size:24px;font-weight:500">Oliver</h2><p class="dialog-footnote">12 weeks, 3 days old<br>A sample profile for our little UI preview.</p>`);
+      if(action==='caregivers')showDialog('Your circle of care',`<div class="settings-row"><span class="parent-initial">J</span><span><strong>Jamie · You</strong><small>Oliver’s biggest fan</small></span></div><div class="settings-row"><span class="parent-initial" style="background:#e9eedf;color:#90a17c">A</span><span><strong>Alex · Co-parent</strong><small>A little teamwork, a lot of love</small></span></div><p class="dialog-footnote">Sharing preview only. No invitations or data are sent.</p>`);
+      if(action==='reminders')showDialog('Nothing to rush. Nothing to miss.',`<div class="settings-row"><span class="badge lavender">${icon('moon')}</span><span><strong>A little wind-down</strong><small>Follow Oliver’s sleepy cues, not the clock.</small></span></div><div class="settings-row"><span class="badge sage">${icon('leaf')}</span><span><strong>A moment for you, too</strong><small>A sip of water. A deep breath. You matter.</small></span></div><p class="dialog-footnote">A reminder design preview. No notifications are scheduled.</p>`);
+      if(action==='export'){const url=URL.createObjectURL(new Blob([JSON.stringify({demo:true,activities:entries,memories},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='little-days-demo.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Your little demo snapshot has been downloaded.')}
+    });
+    document.addEventListener('change',event=>{
+      if(event.target.matches('#log-form select[name="detail"]')&&$('#log-form').dataset.kind==='feeding'){
+        const bottle=event.target.value.startsWith('Bottle');
+        $('#measure-label').innerHTML=`${bottle?'Amount (ml)':'Duration (minutes)'}<input name="measure" type="number" min="1" max="${bottle?2000:1440}" value="${bottle?120:15}" required>`;
+      }
+    });
+    document.addEventListener('submit',event=>{
+      if(!['log-form','memory-form'].includes(event.target.id))return;event.preventDefault();const values=new FormData(event.target);
+      if(event.target.id==='memory-form'){
+        const text=String(values.get('memory')||'').trim();if(!text){event.target.elements.memory.setCustomValidity('Add a few words to keep this moment.');event.target.elements.memory.reportValidity();return}
+        memories.unshift({text,date:'May 19, 2026'});navigate('memories');toast('A little moment, kept in this preview.');
+      }else{
+        const kind=event.target.dataset.kind,detail=String(values.get('detail')),note=String(values.get('note')||'').trim(),bottle=kind==='feeding'&&detail.startsWith('Bottle'),measure=Number(values.get('measure')||0);
+        entries.push({kind,time:String(values.get('time')),title:kind==='feeding'?detail.split(' · ')[0]:kind==='diaper'?'Diaper change':kind==='pumping'?'Pumping':detail,detail:(kind==='feeding'?detail.split(' · ')[1]:detail)+(note?` · ${note}`:''),duration:kind==='sleep'||(kind==='feeding'&&!bottle)?measure:0,amount:kind==='pumping'||bottle?measure:0});
+        dayOffset=0;render();toast(`${types[kind].label} logged. One less thing to remember.`);
+      }
+      $('#dialog').close();
+    });
+    document.addEventListener('input',event=>{if(event.target.name==='memory')event.target.setCustomValidity('')});
+    $('#close-dialog').addEventListener('click',()=>$('#dialog').close());
+    $('#dialog').addEventListener('click',event=>{if(event.target===$('#dialog')){const rect=$('#dialog').getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)$('#dialog').close()}});
+    $('.brand').addEventListener('click',event=>{event.preventDefault();navigate('today')});
+    $('#sleep-button').addEventListener('click',()=>{
+      if(sleepStart===null){
+        sleepStart=Date.now();$('#sleep-clock').hidden=false;$('#sleep-tag').textContent='SLEEP IN PROGRESS';$('#sleep-title').textContent='Sweet dreams, little one.';$('#sleep-description').textContent='We’ll keep time. You take a breath.';$('#sleep-button span').textContent='End sleep & save';
+        const tick=()=>{const seconds=Math.floor((Date.now()-sleepStart)/1000);$('#sleep-clock').textContent=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':')};tick();timerInterval=setInterval(tick,1000);toast('Sleep timer started. Sweet dreams!');
+      }else{
+        const minutes=Math.max(1,Math.round((Date.now()-sleepStart)/60000));const start=new Date(sleepStart);
+        entries.push({kind:'sleep',time:`${String(start.getHours()).padStart(2,'0')}:${String(start.getMinutes()).padStart(2,'0')}`,title:'Timed sleep',detail:'A little rest',duration:minutes});
+        clearInterval(timerInterval);sleepStart=null;$('#sleep-clock').hidden=true;$('#sleep-tag').textContent='A MOMENT OF CALM';$('#sleep-title').textContent='Time for a little rest?';$('#sleep-description').innerHTML='Settle in, start a timer, and let us<br>keep an eye on the clock.';$('#sleep-button span').textContent='Start sleep timer';dayOffset=0;render();toast(`${duration(minutes)} of sweet dreams, saved in the preview.`);
+      }
+    });
+    navigate('today');
+    if (themeLoadError) toast('Could not load your appearance preference. Following your system setting.');
+  </script>
+</body>
+</html>

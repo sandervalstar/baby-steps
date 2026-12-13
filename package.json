@@ -1,0 +1,46 @@
+{
+  "name": "babysteps",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "test:backend": "node scripts/test-backend.mjs",
+    "test:ui": "tsc -p tsconfig.ui.json && playwright test",
+    "test:ui:report": "playwright show-report .local/ui-report",
+    "backend:install": "node scripts/install-pocketbase.mjs",
+    "backend:dev": ".local/pocketbase serve --http=127.0.0.1:8090 --dir=.local/pb_data --migrationsDir=backend/pb_migrations --hooksDir=backend/pb_hooks",
+    "seed": "node scripts/seed.mjs",
+    "assets": "node scripts/assets.mjs",
+    "cap:sync": "npm run build && cap sync",
+    "cap:ios": "cap open ios",
+    "cap:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@ionic/react": "^8.0.0",
+    "ionicons": "^8.0.0",
+    "lucide-react": "^0.468.0",
+    "pocketbase": "^0.26.8",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "latest",
+    "vite": "^7.0.0",
+    "vite-plugin-pwa": "^1.0.0",
+    "sharp": "^0.35.5",
+    "vitest": "^3.0.0"
+  }
+}

@@ -14,7 +14,7 @@ export default defineConfig({
         short_name: 'BabySteps',
         description: 'Feeding, sleep, diapers and milestones, together.',
         theme_color: '#f7f8f2',
-        background_color: '#f7f8f2',
+        background_color: '#000000',
         display: 'standalone',
         start_url: './',
         icons: [

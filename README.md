@@ -92,7 +92,7 @@ npm run preview -- --port 4178 --strictPort
 
 Install from a supported browser, or use Add to Home Screen on iOS. Offline shell caching is enabled for production builds, not Vite development. Updates are offered explicitly rather than reloading an active session automatically. Use HTTPS outside localhost.
 
-The browser theme color and color scheme follow the selected appearance and dark palette after the app loads. The Android browser or OS controls whether these hints also affect the navigation bar; web apps cannot directly set its color. The launch screen may briefly use the manifest's light background before the saved preference loads.
+The browser theme color and color scheme follow the selected appearance and dark palette after the app loads. The Android browser or OS controls whether these hints also affect the navigation bar; web apps cannot directly set its color. The launch screen may briefly use the manifest's black background before the saved preference loads.
 
 ### GitHub Pages
 

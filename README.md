@@ -94,7 +94,7 @@ Install from a supported browser, or use Add to Home Screen on iOS. Offline shel
 
 ### GitHub Pages
 
-The workflow in `.github/workflows/pages.yml` publishes the frontend on pushes to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The project site is `https://sandervalstar.github.io/baby-tracker/`; both the workflow's `VITE_BASE_PATH` and that URL must change if the repository is renamed. The default `/` base remains appropriate for local and native builds.
+The workflow in `.github/workflows/pages.yml` publishes the frontend on pushes to `main`. In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**. The project site is `https://sandervalstar.github.io/baby-steps/`; both the workflow's `VITE_BASE_PATH` and that URL must change if the repository is renamed. The default `/` base remains appropriate for local and native builds.
 
 GitHub Pages is public and hosts only static files. It does not host PocketBase, so accounts and caregiver sharing require the separately configured HTTPS backend below. The workflow embeds its public URL, not credentials. It does not deploy or configure the backend. Photos and videos remain device-local, as described above.
 

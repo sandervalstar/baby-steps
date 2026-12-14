@@ -92,7 +92,6 @@ summary { cursor: pointer; min-height: 44px; padding: 12px 0; }
 .dark .companion h2 { font-size: 18px; margin: 0 0 8px; }
 .dark .today-overview { margin-top: 12px; }
 .dark .settings-row { border-color: var(--control); }
-.icon-button { min-width: 44px; --padding-start: 10px; --padding-end: 10px; }
 .sync-state { font-size: 12px; color: var(--muted); margin-left: auto; white-space: nowrap; }
 .section-heading { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
 .section-heading > ion-button { font-size: 14px; flex-shrink: 0; }

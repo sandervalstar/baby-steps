@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { IonApp, IonButton, IonContent, IonItem, IonLabel, IonModal, IonPage, IonRefresher, IonRefresherContent } from '@ionic/react';
 import { arrowDownOutline } from 'ionicons/icons';
 import { Capacitor } from '@capacitor/core';
-import { Baby as BabyIcon, Check, ChevronLeft, ChevronRight, Droplets, House, List, Milk, Moon, Plus, Settings, Sprout, Timer, X, ChartNoAxesCombined, Users } from 'lucide-react';
+import { Baby as BabyIcon, Check, ChevronLeft, ChevronRight, Droplets, House, List, Milk, Moon, Plus, Sprout, Timer, X, ChartNoAxesCombined, Users } from 'lucide-react';
 import { acceptInvite, backendUrl, currentUser, errorMessage, getInvitations, getMembers, invite, pb } from './api';
 import type { Baby, Entry, Invitation, Kind, Member, Preferences, TimerState, User } from './data';
 import { changeTimer, clock, dayKey, defaultPreferences, emptyEntry, entryTitle, labels, newId, OUNCE_ML, timerValues, validateEntry } from './data';
@@ -256,7 +256,6 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
     <header className="header">
       <div className="identity"><span className="avatar"><BabyIcon size={27} /></span><div><h1 tabIndex={-1} ref={heading}>{view === 'Home' ? baby?.name || 'BabySteps' : view === 'Logs' ? 'Baby logs' : view === 'Reports' ? 'Baby report' : 'More'}</h1><p>{baby ? `${view === 'Home' ? '' : `${baby.name} · `}${Math.max(0, Math.floor((now - Date.parse(baby.birthday)) / 604800000))} weeks old` : 'A calmer way to track little moments'}</p></div></div>
       <span className="sync-state" role="status">{tracker.syncing ? 'Syncing…' : tracker.queue.length ? `${tracker.queue.length} pending` : !tracker.online ? 'Offline' : tracker.error ? 'Sync unavailable' : 'Up to date'}</span>
-      <IonButton type="button" fill="outline" aria-label="Settings" className="icon-button" onClick={() => setView('More')}><span className="button-content"><Settings size={22} /></span></IonButton>
     </header>
     {(error || tracker.error) && <div className="error" role="alert">{error || tracker.error}{error && <IonButton type="button" fill="outline" onClick={() => setError('')}><span className="button-content">Dismiss error</span></IonButton>}</div>}
     {!storageReady && <p className="error" role="alert">Device storage is unavailable. Logging is disabled to avoid losing changes.</p>}

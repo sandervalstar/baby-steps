@@ -4,6 +4,7 @@ test('Home shows the selected baby and the sleep timer above navigation on a pho
   await app.setViewportSize({ width: 390, height: 844 });
   await expect(app.getByRole('heading', { name: 'UI baby', exact: true })).toBeVisible();
   await expect(app.getByLabel('Current baby', { exact: true })).toHaveCount(0);
+  await expect(app.getByRole('button', { name: 'Settings', exact: true })).toHaveCount(0);
   const bounds = await app.evaluate(() => {
     const timer = document.querySelector('.shortcut.sleep')!.getBoundingClientRect();
     const navigation = document.querySelector('.bottom-nav')!.getBoundingClientRect();
@@ -14,6 +15,8 @@ test('Home shows the selected baby and the sleep timer above navigation on a pho
   expect(bounds.timerTop).toBeGreaterThanOrEqual(0);
   expect(bounds.timerBottom).toBeLessThanOrEqual(bounds.navigationTop);
   expect(bounds.headingTop).toBeGreaterThanOrEqual(bounds.gridBottom);
+  await navigate(app, 'More');
+  await expect(app.getByRole('combobox', { name: 'Appearance', exact: true })).toBeVisible();
 });
 
 test('comprehensive 31-day data: exact averages, stacks, missing days, static charts and all periods', async ({ richApp: app }) => {

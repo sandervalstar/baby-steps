@@ -123,10 +123,23 @@ for (const kind of ['sleep', 'tummy'] as const) {
     await app.getByRole('button', { name: 'Save quick actions', exact: true }).click();
     await expect(app.locator(`.shortcut.${kind}`)).toBeVisible();
     const second = await account.pb.collection('babies').create({ name: 'Second baby', birthday: '2026-01-01 00:00:00Z', owner: account.user });
-    await expect(app.getByLabel('Current baby', { exact: true }).locator('option', { hasText: 'Second baby' })).toHaveCount(1);
-    await app.getByLabel('Current baby', { exact: true }).selectOption(second.id);
+    await app.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await navigate(app, 'More');
+    await expect(app.getByRole('combobox', { name: 'Current baby', exact: true })).toContainText('Second baby');
+    await Promise.all([
+      app.waitForResponse(response => response.url().includes('/api/collections/entries/records') && response.url().includes(second.id) && response.ok()),
+      app.getByRole('combobox', { name: 'Current baby', exact: true }).selectOption(second.id),
+    ]);
+    await navigate(app, 'Home');
+    await expect(app.getByRole('heading', { name: 'Second baby', exact: true })).toBeVisible();
     await expect(app.locator(`.shortcut.${kind}`)).not.toBeVisible();
-    await app.getByLabel('Current baby', { exact: true }).selectOption(account.baby);
+    await navigate(app, 'More');
+    await Promise.all([
+      app.waitForResponse(response => response.url().includes('/api/collections/entries/records') && response.url().includes(account.baby) && response.ok()),
+      app.getByRole('combobox', { name: 'Current baby', exact: true }).selectOption(account.baby),
+    ]);
+    await navigate(app, 'Home');
+    await expect(app.getByRole('heading', { name: 'UI baby', exact: true })).toBeVisible();
     await expect(app.locator(`.shortcut.${kind} .timer-small`)).toHaveText('00:10');
     await synced(app);
     await app.reload(); await synced(app);

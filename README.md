@@ -57,6 +57,7 @@ The production dependency audit is clean. The existing development test/build to
 - Ionic buttons throughout the app: filled primary actions, outlined secondary/destructive actions, clearly selected controls, and bordered Ionic settings/log rows with disclosure chevrons. Action groups use at least 8px spacing; section actions have 12px clearance before following grids/logs. Keyboard focus and 44px minimum touch targets are preserved. Native form fields deliberately retain browser validation, autofill, date/file pickers and standard form serialization; they share the BabySteps theme rather than introducing a second form-state system.
 - Email/password accounts, password reset and verification requests.
 - Multiple baby profiles; owner-controlled, one-use caregiver invitations that expire after seven days.
+- The selected baby's name appears on Home. Switch or add profiles in **More → Babies & caregivers**.
 - Fast bottle logging with a clearly bordered editable amount field, ml/US fl oz, presets, milk type, notes and undo.
 - Wet, dirty and mixed diaper logging, with independent last-event times.
 - Persistent breastfeeding side timers with pause/resume; sleep and tummy timers. Timers stay available when navigating, switching babies or relaunching.

@@ -1,5 +1,21 @@
 import { test, expect, dateInput, navigate, dismiss, synced } from './fixtures';
 
+test('Home shows the selected baby and the sleep timer above navigation on a phone', async ({ app }) => {
+  await app.setViewportSize({ width: 390, height: 844 });
+  await expect(app.getByRole('heading', { name: 'UI baby', exact: true })).toBeVisible();
+  await expect(app.getByLabel('Current baby', { exact: true })).toHaveCount(0);
+  const bounds = await app.evaluate(() => {
+    const timer = document.querySelector('.shortcut.sleep')!.getBoundingClientRect();
+    const navigation = document.querySelector('.bottom-nav')!.getBoundingClientRect();
+    const grid = document.querySelector('.shortcut-grid')!.getBoundingClientRect();
+    const heading = document.querySelector('#quick-actions-heading')!.getBoundingClientRect();
+    return { timerTop: timer.top, timerBottom: timer.bottom, navigationTop: navigation.top, gridBottom: grid.bottom, headingTop: heading.top };
+  });
+  expect(bounds.timerTop).toBeGreaterThanOrEqual(0);
+  expect(bounds.timerBottom).toBeLessThanOrEqual(bounds.navigationTop);
+  expect(bounds.headingTop).toBeGreaterThanOrEqual(bounds.gridBottom);
+});
+
 test('comprehensive 31-day data: exact averages, stacks, missing days, static charts and all periods', async ({ richApp: app }) => {
   await navigate(app, 'Reports');
   await expect(app.locator('.average-card.bottles strong')).toHaveText('630 ml');

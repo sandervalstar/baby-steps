@@ -43,6 +43,7 @@ test('registration validation, sign-in failure, baby creation/edit/delete and ac
   await page.getByLabel('Password', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Bottle feed', exact: true })).toBeVisible(); await synced(page);
+  await navigate(page, 'More');
   await expect(page.getByRole('combobox', { name: 'Current baby', exact: true })).not.toContainText('Renamed baby');
   await navigate(page, 'Logs'); await expect(page.locator('.logs li')).toHaveCount(0);
 });
@@ -84,7 +85,7 @@ test('caregiver invitations: link through login, shared realtime corrections, on
     await expect(partnerPage.locator('.snackbar')).toContainText('You are now a caregiver');
     await synced(partnerPage);
     expect(await partner.pb.collection('memberships').getFullList()).toHaveLength(1);
-    await expect(partnerPage.getByRole('combobox', { name: 'Current baby', exact: true })).toHaveValue(account.baby);
+    await expect(partnerPage.getByRole('heading', { name: 'UI baby', exact: true })).toBeVisible();
     await dismiss(partnerPage);
     await partnerPage.getByRole('button', { name: 'Wet', exact: true }).click(); await synced(partnerPage);
     await app.getByRole('button', { name: 'Close dialog', exact: true }).click();
@@ -122,13 +123,16 @@ test('caregiver invitations: link through login, shared realtime corrections, on
 test('multiple baby records isolated and deletion blocked by an active timer', async ({ app, account }) => {
   await app.getByRole('button', { name: 'Wet', exact: true }).click(); await synced(app);
   await dismiss(app);
-  await app.getByRole('button', { name: 'Add baby', exact: true }).click();
+  await navigate(app, 'More');
+  await app.getByRole('button', { name: 'Add a baby', exact: true }).click();
   await app.locator('.dialog').getByLabel('Name', { exact: true }).fill('Second UI baby');
   await app.locator('.dialog').getByLabel('Birthday', { exact: true }).fill(dateInput(10).split('T')[0]);
   await app.getByRole('button', { name: 'Save baby', exact: true }).click();
   await expect(app.getByRole('dialog')).not.toBeVisible(); await synced(app);
   await navigate(app, 'Logs'); await expect(app.locator('.logs li')).toHaveCount(0);
   await navigate(app, 'Home'); await app.getByRole('button', { name: 'Dirty', exact: true }).click(); await synced(app);
+  await expect(app.getByRole('heading', { name: 'Second UI baby', exact: true })).toBeVisible();
+  await navigate(app, 'More');
   await app.getByRole('combobox', { name: 'Current baby', exact: true }).selectOption(account.baby); await synced(app);
   await navigate(app, 'Logs'); await expect(app.locator('.logs li small')).toHaveText('Wet');
   await navigate(app, 'Home');

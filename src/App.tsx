@@ -48,7 +48,6 @@ export default function App() {
       const root = document.documentElement;
       root.dataset.darkTheme = darkTheme;
       root.classList.toggle('dark', appearance === 'dark' || (appearance === 'system' && system.matches));
-      document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
     };
     apply(); system.addEventListener('change', apply);
     return () => system.removeEventListener('change', apply);

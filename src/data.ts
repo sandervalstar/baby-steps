@@ -111,26 +111,37 @@ export type ReportDay = {
   feeds: number | null; milk: number; solids: number; diapers: number | null;
   wet: number; dirty: number; mixed: number; sleep: number | null; tummy: number | null;
 };
+export function reportWindow(entries: Entry[], start: number, end: number, includeEnd = false): ReportDay {
+  const selected = entries.filter(e => {
+    const time = Date.parse(e.time);
+    return time >= start && (time < end || (includeEnd && time === end));
+  });
+  const bottles = selected.filter(e => e.kind === 'bottle');
+  const milk = selected.filter(e => ['bottle', 'nursing'].includes(e.kind)).length;
+  const solids = selected.filter(e => e.kind === 'solids').length;
+  const diapers = selected.filter(e => e.kind === 'diaper');
+  const durations = (kind: 'sleep' | 'tummy') => {
+    const portions = entries.filter(e => e.kind === kind || (kind === 'tummy' && e.kind === 'activity' && e.category === 'Tummy time'))
+      .map(e => Math.max(0, Math.min(end, Date.parse(e.time) + e.durationMs) - Math.max(start, Date.parse(e.time)))).filter(v => v > 0);
+    return portions.length ? portions.reduce((a, b) => a + b, 0) : null;
+  };
+  return { start, partial: false, bottles: bottles.length ? bottles.reduce((sum, e) => sum + e.amountMl, 0) : null,
+    bottleCount: bottles.length, feeds: milk + solids || null, milk, solids, diapers: diapers.length || null,
+    wet: diapers.filter(e => e.category === 'Wet').length, dirty: diapers.filter(e => e.category === 'Dirty').length,
+    mixed: diapers.filter(e => e.category === 'Both').length, sleep: durations('sleep'), tummy: durations('tummy') };
+}
+export function reportHours(entries: Entry[], now = Date.now()): ReportDay[] {
+  const hour = 3600000;
+  return Array.from({ length: 24 }, (_, i) =>
+    reportWindow(entries, now - (24 - i) * hour, now - (23 - i) * hour, i === 23));
+}
 export function reportDays(entries: Entry[], days: number, now = Date.now()): ReportDay[] {
   const today = new Date(now); today.setHours(0, 0, 0, 0);
   return Array.from({ length: days }, (_, i) => {
     const date = new Date(today); date.setDate(date.getDate() - days + 1 + i);
     const next = new Date(date); next.setDate(date.getDate() + 1);
     const start = date.getTime(), end = Math.min(next.getTime(), now);
-    const selected = entries.filter(e => Date.parse(e.time) >= start && Date.parse(e.time) < next.getTime() && Date.parse(e.time) <= now);
-    const bottles = selected.filter(e => e.kind === 'bottle');
-    const milk = selected.filter(e => ['bottle', 'nursing'].includes(e.kind)).length;
-    const solids = selected.filter(e => e.kind === 'solids').length;
-    const diapers = selected.filter(e => e.kind === 'diaper');
-    const durations = (kind: 'sleep' | 'tummy') => {
-      const portions = entries.filter(e => e.kind === kind || (kind === 'tummy' && e.kind === 'activity' && e.category === 'Tummy time'))
-        .map(e => Math.max(0, Math.min(end, Date.parse(e.time) + e.durationMs) - Math.max(start, Date.parse(e.time)))).filter(v => v > 0);
-      return portions.length ? portions.reduce((a, b) => a + b, 0) : null;
-    };
-    return { start, partial: i === days - 1, bottles: bottles.length ? bottles.reduce((sum, e) => sum + e.amountMl, 0) : null,
-      bottleCount: bottles.length, feeds: milk + solids || null, milk, solids, diapers: diapers.length || null,
-      wet: diapers.filter(e => e.category === 'Wet').length, dirty: diapers.filter(e => e.category === 'Dirty').length,
-      mixed: diapers.filter(e => e.category === 'Both').length, sleep: durations('sleep'), tummy: durations('tummy') };
+    return { ...reportWindow(entries, start, end, i === days - 1), partial: i === days - 1 };
   });
 }
 export function average(days: ReportDay[], metric: Metric): number | null {

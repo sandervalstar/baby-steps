@@ -62,9 +62,43 @@ test('comprehensive 31-day data: exact averages, stacks, missing days, static ch
   await expect(app.locator('table')).toHaveCount(0);
   await app.getByText('How averages are calculated', { exact: true }).click();
   await expect(app.getByText(/Only completed calendar days/)).toBeVisible();
-  await app.getByRole('button', { name: 'Today', exact: true }).click();
-  await expect(app.locator('.day-bar')).toHaveCount(1);
-  await expect(app.locator('.average-card strong')).toHaveText(['—', '—', '—', '—', '—']);
+  await app.getByRole('button', { name: 'Last 24h', exact: true }).click();
+  await expect(app.locator('.day-bar')).toHaveCount(24);
+  await expect(app.locator('.average-card.bottles')).toContainText('Last 24 hours');
+  await expect(app.getByRole('region', { name: 'Hourly chart, scroll horizontally' })).toBeVisible();
+});
+
+test('last 24 hours shows rolling totals and hourly buckets across midnight', async ({ app, account }) => {
+  const now = Date.now() - 3000;
+  const hour = 3600000;
+  const records = [
+    { kind: 'bottle', time: now - 25 * hour, amountMl: 900, category: 'Formula' },
+    { kind: 'bottle', time: now - 23.5 * hour, amountMl: 100, category: 'Formula' },
+    { kind: 'bottle', time: now - 0.5 * hour, amountMl: 120, category: 'Breast milk' },
+    { kind: 'diaper', time: now - 0.25 * hour, category: 'Both' },
+    { kind: 'sleep', time: now - 25 * hour, durationMs: 2 * hour },
+    { kind: 'tummy', time: now - 1.5 * hour, durationMs: hour },
+  ];
+  for (const { time, ...record } of records) await account.pb.collection('entries').create({ baby: account.baby, author: account.user, ...record, time: new Date(time).toISOString() });
+  await app.clock.setFixedTime(now);
+  await app.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await navigate(app, 'Reports');
+  await app.getByRole('button', { name: 'Last 24h', exact: true }).click();
+  await expect(app.locator('.average-card.bottles strong')).toHaveText('220 ml');
+  await expect(app.locator('.average-card.feeds strong')).toHaveText('2 feeds');
+  await expect(app.locator('.average-card.feeds')).toContainText('110 ml / bottle feed');
+  await expect(app.locator('.average-card.diapers')).toContainText('1 wet · 1 dirty');
+  await expect(app.locator('.average-card.sleep strong')).toHaveText('1 h');
+  await expect(app.locator('.average-card.tummy strong')).toHaveText('60 min');
+  await expect(app.locator('.day-bar')).toHaveCount(24);
+  await expect(app.locator('.day-bar').first()).toHaveAttribute('aria-label', /100 ml/);
+  await expect(app.locator('.day-bar').last()).toHaveAttribute('aria-label', /120 ml/);
+  await app.locator('.average-card.tummy').click();
+  await expect(app.locator('.day-bar').nth(22)).toHaveAttribute('aria-label', /30 min/);
+  await expect(app.locator('.day-bar').last()).toHaveAttribute('aria-label', /30 min/);
+  await app.getByRole('button', { name: '7 days', exact: true }).click();
+  await expect(app.locator('.day-bar')).toHaveCount(8);
+  await expect(app.locator('.average-card.bottles')).toContainText('Average / day');
 });
 
 test('weighted milk-per-bottle and midnight sleep/tummy splits exclude today and non-tummy activity', async ({ app, account }) => {
@@ -99,6 +133,9 @@ test('weighted milk-per-bottle and midnight sleep/tummy splits exclude today and
 test('empty reports and backdated bottles change only the completed-day average', async ({ app }) => {
   await navigate(app, 'Reports');
   await expect(app.locator('.average-card strong')).toHaveText(['—', '—', '—', '—', '—']);
+  await app.getByRole('button', { name: 'Last 24h', exact: true }).click();
+  await expect(app.locator('.average-card strong')).toHaveText(['—', '—', '—', '—', '—']);
+  await expect(app.locator('.day-bar')).toHaveCount(24);
   await navigate(app, 'Home');
   await app.locator('.feed-card').getByRole('button', { name: 'Log earlier', exact: true }).click();
   await app.locator('.dialog').getByRole('button', { name: 'Bottle feed', exact: true }).click();
@@ -129,6 +166,15 @@ test('responsive light/dark layouts, primary target size, chart label collisions
         expect(clearance).toBeGreaterThanOrEqual(0);
       }
       await navigate(app, 'Reports');
+      await app.getByRole('button', { name: 'Last 24h', exact: true }).click();
+      const hourly = app.getByRole('region', { name: 'Hourly chart, scroll horizontally' });
+      expect(await hourly.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+      const hourLabels = await hourly.locator('.bar-date').evaluateAll(elements => elements.map(e => ({ left: e.getBoundingClientRect().left, right: e.getBoundingClientRect().right, scrollWidth: e.scrollWidth, clientWidth: e.clientWidth })));
+      for (let i = 0; i < hourLabels.length; i++) {
+        expect(hourLabels[i].scrollWidth).toBeLessThanOrEqual(hourLabels[i].clientWidth);
+        if (i) expect(hourLabels[i].left).toBeGreaterThanOrEqual(hourLabels[i - 1].right);
+      }
+      expect(await app.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await app.getByRole('button', { name: '30 days', exact: true }).click();
       for (const metric of ['bottles', 'feeds', 'diapers', 'sleep', 'tummy']) {
         await app.locator(`.average-card.${metric}`).click();

@@ -5,7 +5,7 @@ onRecordValidate((e) => {
     const value = r.getFloat(field);
     if (!(value > 0 && value <= max)) throw new BadRequestError(field + " is outside the supported range.");
   };
-  if (new Date(r.getString("time")).getTime() > Date.now()) throw new BadRequestError("Logs cannot be in the future.");
+  if (new Date(r.getString("time")).getTime() > Date.now() + 5 * 60 * 1000) throw new BadRequestError("Log time is too far ahead. Check your device clock.");
   if (["bottle", "pumping"].includes(kind)) positive("amountMl", 2000);
   if (["nursing", "sleep", "tummy", "activity"].includes(kind)) positive("durationMs", 604800000);
   if (kind === "nursing" && Math.abs(r.getFloat("leftMs") + r.getFloat("rightMs") - r.getFloat("durationMs")) > 1) {

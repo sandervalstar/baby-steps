@@ -159,7 +159,8 @@ test('all customizable shortcuts, system/light/dark overrides, units and default
   for (const checkbox of await app.locator('.dialog').getByRole('checkbox').all()) await checkbox.check();
   await app.getByRole('button', { name: 'Save quick actions', exact: true }).click();
   await expect(app.locator('.shortcut')).toHaveCount(11);
-  for (const label of ['Pumping', 'Solid foods', 'Activity', 'Growth', 'Temperature', 'Medicine', 'Vaccine', 'Milestone', 'Journal']) {
+  await expect(app.getByLabel('Pumping amount (ml)', { exact: true })).toBeVisible();
+  for (const label of ['Solid foods', 'Activity', 'Growth', 'Temperature', 'Medicine', 'Vaccine', 'Milestone', 'Journal']) {
     await app.locator('.shortcut-grid').getByRole('button', { name: label, exact: true }).click();
     await expect(app.locator('.dialog').getByRole('heading', { name: label, exact: true })).toBeVisible();
     await app.getByRole('button', { name: 'Close dialog', exact: true }).click();

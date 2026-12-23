@@ -88,7 +88,6 @@ summary { cursor: pointer; min-height: 44px; padding: 12px 0; }
 .dark ion-button.shortcut, .dark .average-card { --border-radius: 10px; }
 .dark .shortcut { border-radius: 14px; }
 .dark .companion { padding: 16px; }
-.dark .companion-art { display: none; }
 .dark .companion h2 { font-size: 18px; margin: 0 0 8px; }
 .dark .today-overview { margin-top: 12px; }
 .dark .settings-row { border-color: var(--control); }
@@ -125,7 +124,6 @@ summary { cursor: pointer; min-height: 44px; padding: 12px 0; }
 .diaper-actions ion-button { flex: 1; min-height: 68px; font-size: 17px; --padding-start: 8px; --padding-end: 8px; }
 .diaper-actions .button-content { flex-direction: column; }
 .diaper-icon { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
-.tap-hint { margin-top: 7px; text-align: center; font-size: 12px; }
 .breast-clock { font-size: 42px; font-weight: 650; text-align: center; margin: 8px 0; font-variant-numeric: tabular-nums; }
 .breast-sides { display: flex; gap: 8px; margin-bottom: 10px; }
 .breast-sides ion-button { flex: 1; font-size: 17px; min-height: 58px; }
@@ -142,6 +140,7 @@ summary { cursor: pointer; min-height: 44px; padding: 12px 0; }
 .shortcut h3 { display: flex; align-items: center; gap: 7px; font-size: 16px; }
 .shortcut.tummy, .shortcut.activity { background: var(--sage-soft); }
 .shortcut.pumping, .shortcut.solids { background: var(--peach); }
+.shortcut.pumping label { margin: 0; font-size: 13px; }
 ion-button.shortcut { background: none; padding: 0; --background: var(--lavender); --padding-top: 14px; --padding-bottom: 14px; --padding-start: 14px; --padding-end: 14px; --border-radius: 18px; }
 ion-button.shortcut.tummy, ion-button.shortcut.activity { --background: var(--sage-soft); }
 ion-button.shortcut.pumping, ion-button.shortcut.solids { --background: var(--peach); }
@@ -153,8 +152,6 @@ ion-button.shortcut .button-content { flex-direction: column; align-items: flex-
 .timer-actions ion-button { font-size: 13px; --padding-start: 8px; --padding-end: 8px; flex: 1; }
 .companion { background: var(--sage-soft); text-align: center; padding: 24px; }
 .companion h2 { display: block; font-size: 27px; line-height: 1.25; margin: 14px 0; }
-.companion > p { color: var(--muted); font-size: 14px; }
-.companion-art { display: flex; align-items: flex-end; justify-content: center; gap: 14px; color: var(--sage); }
 .today-overview { display: flex; justify-content: center; gap: 24px; margin-top: 20px; }
 .today-overview strong { font-size: 25px; }
 .today-overview small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
@@ -277,7 +274,6 @@ ion-button.shortcut .button-content { flex-direction: column; align-items: flex-
   .diaper-actions .button-content { flex-direction: row; gap: 4px; }
   .diaper-icon { gap: 2px; }
   .diaper-icon svg { width: 16px; height: 18px; }
-  .tap-hint { margin-top: 4px; }
   .breast-clock { font-size: 32px; margin: 2px 0; }
   .breast-sides { margin-bottom: 6px; }
   .breast-sides ion-button { min-height: 48px; --padding-top: 4px; --padding-bottom: 4px; }
@@ -303,7 +299,6 @@ ion-button.shortcut .button-content { flex-direction: column; align-items: flex-
   .diaper-card { grid-column: 1; grid-row: 2; }
   .home-shortcuts { grid-column: 1; grid-row: 3; }
   .companion { grid-column: 2; grid-row: 1/4; padding: 40px 25px; }
-  .companion-art { min-height: 160px; }
   .milestones { grid-column: 1/-1; }
   .average-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .average-card { --padding-start: 12px; --padding-end: 12px; --padding-top: 12px; --padding-bottom: 12px; }

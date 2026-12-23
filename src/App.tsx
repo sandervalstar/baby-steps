@@ -63,6 +63,40 @@ function PwaUpdate() {
   return error ? <p className="error" role="alert">{error}</p> : needRefresh ? <div className="snackbar"><span>A BabySteps update is available. Saved timers and pending records will be retained.</span><IonButton type="button" fill="outline" onClick={() => void updateServiceWorker(true)}><span className="button-content">Update</span></IonButton><IonButton type="button" fill="outline" onClick={() => setNeedRefresh(false)}><span className="button-content">Later</span></IonButton></div> : null;
 }
 
+function quickAmount(ml: number, unit: Preferences['unit']) {
+  const maximum = unit === 'ml' ? 2000 : 2000 / OUNCE_ML;
+  const value = unit === 'ml' ? ml : ml / OUNCE_ML;
+  const precision = value < 0.01 ? 6 : 2;
+  const scale = 10 ** precision;
+  return String(Math.min(Number(value.toFixed(precision)), Math.floor(maximum * scale) / scale));
+}
+
+function useQuickAmount(entries: Entry[], babyId: string, unit: Preferences['unit'], kind: 'bottle' | 'pumping') {
+  const [amount, setAmount] = useState('90');
+  const draft = useRef({ babyId: '', unit, dirty: false });
+  const latest = entries.filter(entry => entry.kind === kind).sort((a, b) => Date.parse(b.time) - Date.parse(a.time))[0];
+  useEffect(() => {
+    const previous = draft.current;
+    if (previous.babyId !== babyId) previous.dirty = false;
+    if (!previous.dirty) {
+      const value = latest?.amountMl ?? (unit === 'ml' ? 90 : 3 * OUNCE_ML);
+      setAmount(quickAmount(value, unit));
+    } else if (previous.unit !== unit) {
+      const oldUnit = previous.unit;
+      setAmount(value => {
+        if (!value) return value;
+        const ml = Number(value) * (oldUnit === 'ml' ? 1 : OUNCE_ML);
+        return quickAmount(ml, unit);
+      });
+    }
+    previous.babyId = babyId; previous.unit = unit;
+  }, [babyId, unit, latest?.id, latest?.amountMl]);
+  function changeAmount(value: string) { draft.current.dirty = true; setAmount(value); }
+  function saved() { draft.current.dirty = false; }
+  function amountMl() { return !draft.current.dirty && latest ? latest.amountMl : Number(amount) * (unit === 'ml' ? 1 : OUNCE_ML); }
+  return { amount, changeAmount, saved, amountMl };
+}
+
 function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppearance: (appearance: Preferences['appearance']) => void; setDarkTheme: (theme: Preferences['darkTheme']) => void }) {
   const [prefs, setPrefs] = useState<Preferences>(defaultPreferences);
   const [timers, setTimers] = useState<TimerState[]>([]);
@@ -72,7 +106,6 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
   const [view, setView] = useState<View>('Home');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [now, setNow] = useState(Date.now());
-  const [amount, setAmount] = useState('90');
   const [milk, setMilk] = useState('Breast milk');
   const [note, setNote] = useState('');
   const [activeSide, setActiveSide] = useState<'left' | 'right'>('left');
@@ -87,6 +120,8 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
   const tracker = useTracker(user.id, prefs.babyId);
   const baby = tracker.babies.find(b => b.id === prefs.babyId);
   const entries = tracker.entries;
+  const bottleAmount = useQuickAmount(entries, baby?.id || '', prefs.unit, 'bottle');
+  const pumpingAmount = useQuickAmount(entries, baby?.id || '', prefs.unit, 'pumping');
   const running = timers.filter(t => t.baby === baby?.id);
   const nursing = running.find(t => t.kind === 'nursing');
   const feedingMode = nursing ? 'nursing' : feedingOverride || prefs.feeding;
@@ -96,7 +131,6 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
   useEffect(() => {
     try {
       const p = preferences(user.id); setPrefs(p); setAppearance(p.appearance); setDarkTheme(p.darkTheme);
-      setAmount(p.unit === 'ml' ? '90' : '3');
       setTimers(readTimers(user.id)); setStorageReady(true);
     } catch (e) { setError(errorMessage(e)); }
   }, [user.id, setAppearance, setDarkTheme]);
@@ -108,11 +142,15 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
     if (tracker.babies.length && !baby) updatePrefs({ babyId: tracker.babies[0].id });
   }, [tracker.babies, baby]);
   useEffect(() => { if (view !== 'Home') heading.current?.focus(); }, [view]);
+  useEffect(() => {
+    if (!notice && !undo) return;
+    const timeout = window.setTimeout(() => { setNotice(''); setUndo(null); }, 15000);
+    return () => clearTimeout(timeout);
+  }, [notice, undo]);
   function updatePrefs(change: Partial<Preferences>) {
     try {
       const updated = { ...prefs, ...change };
       writeLocal(preferencesKey(user.id), updated); setPrefs(updated); setAppearance(updated.appearance); setDarkTheme(updated.darkTheme);
-      if (change.unit) setAmount(change.unit === 'ml' ? '90' : '3');
     } catch (e) { setError(errorMessage(e)); }
   }
   function persistTimers(value: TimerState[]) {
@@ -149,14 +187,22 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
     if (entry.kind === 'bottle' || entry.kind === 'nursing') setFeedingOverride(null);
     setUndo({ entry, previous, previousMedia, action: 'save' });
     setDialog(null);
-    setNotice('Record saved on this device. Sync status is shown above.');
+    setNotice('Saved');
   }
   async function saveBottle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     await execute(async () => {
       if (!baby) throw new Error('Select a baby first.');
-      const entry = { ...emptyEntry(baby.id, user.id, 'bottle'), amountMl: Number(amount) * (prefs.unit === 'ml' ? 1 : OUNCE_ML), category: milk, note };
-      await saveEntry(entry); setNote('');
+      const entry = { ...emptyEntry(baby.id, user.id, 'bottle'), amountMl: bottleAmount.amountMl(), category: milk, note };
+      await saveEntry(entry); bottleAmount.saved(); setNote('');
+    });
+  }
+  async function savePumping(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    await execute(async () => {
+      if (!baby) throw new Error('Select a baby first.');
+      const entry = { ...emptyEntry(baby.id, user.id, 'pumping'), amountMl: pumpingAmount.amountMl() };
+      await saveEntry(entry); pumpingAmount.saved();
     });
   }
   async function saveDiaper(category: string) {
@@ -170,7 +216,6 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
       if (!baby || !storageReady) throw new Error('Device storage is not ready. Timer was not started.');
       if (timers.some(t => t.baby === baby.id && t.kind === kind)) throw new Error('This timer is already running.');
       persistTimers([...timers, { id: newId(), kind, baby: baby.id, started: Date.now(), segmentStarted: Date.now(), side: activeSide, leftMs: 0, rightMs: 0, elapsedMs: 0 }]);
-      setNotice(`${labels[kind]} timer started. It keeps running when you close the app.`);
     } catch (e) { setError(errorMessage(e)); }
   }
   function modifyTimer(timer: TimerState, action: 'pause' | 'resume' | 'left' | 'right') {
@@ -193,12 +238,12 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
       if (item.previousMedia !== undefined) await mediaStore(user.id, item.entry.id, item.previousMedia);
       const restored = item.previous || item.entry;
       await tracker.mutate(item.action === 'delete' ? { ...restored, author: user.id } : restored, item.action === 'delete' || item.previous ? 'save' : 'delete');
-      setUndo(null); setNotice('Change undone on this device.');
+      setUndo(null); setNotice('');
     });
   }
   async function removeEntry(entry: Entry) {
     await tracker.mutate(entry, 'delete'); setUndo({ entry, action: 'delete' });
-    setDialog(null); setNotice('Record deleted. You can undo.');
+    setDialog(null); setNotice('Deleted');
   }
   const last = (predicate: (entry: Entry) => boolean) => entries.filter(predicate).sort((a, b) => Date.parse(b.time) - Date.parse(a.time))[0];
   const ago = (entry?: Entry) => {
@@ -266,9 +311,9 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
         <div className="section-heading"><h2><Milk size={21} />{feedingMode === 'bottle' ? 'Bottle feed' : 'Breastfeeding'}</h2><IonButton type="button" fill="outline" disabled={Boolean(nursing)} onClick={() => setDialog({ type: 'feeding' })}><span className="button-content">Switch</span></IonButton></div>
         <p className="last-event">Last: {ago(last(e => ['bottle', 'nursing'].includes(e.kind)))}</p>
         {feedingMode === 'bottle' ? <form onSubmit={saveBottle}>
-          <label htmlFor="amount" className="amount-label">Amount</label><div className="amount-row"><input id="amount" type="number" inputMode="decimal" min="0.01" max={prefs.unit === 'ml' ? 2000 : 2000 / OUNCE_ML} step="any" required value={amount} onChange={e => setAmount(e.target.value)} /><div className="units">{(['ml', 'oz'] as const).map(u => <IonButton fill="outline" type="button" key={u} data-selected={prefs.unit === u ? 'true' : 'false'} aria-pressed={prefs.unit === u ? 'true' : 'false'} onClick={() => updatePrefs({ unit: u })}><span className="button-content">{u === 'ml' ? 'ml' : 'fl oz'}</span></IonButton>)}</div></div>
-          <div className="presets">{(prefs.unit === 'ml' ? [60, 90, 120] : [2, 3, 4]).map(v => <IonButton fill="outline" type="button" data-selected={Number(amount) === v ? 'true' : 'false'} aria-pressed={Number(amount) === v ? 'true' : 'false'} key={v} onClick={() => setAmount(String(v))}><span className="button-content">{v} {prefs.unit === 'ml' ? 'ml' : 'fl oz'}</span></IonButton>)}</div>
-          <IonButton type="submit" fill="solid" className="primary" disabled={saving || !storageReady}><span className="button-content"><Check size={20} />Save {amount || '0'} {prefs.unit === 'ml' ? 'ml' : 'fl oz'} feed</span></IonButton>
+          <label htmlFor="amount" className="amount-label">Amount</label><div className="amount-row"><input id="amount" type="number" inputMode="decimal" min={prefs.unit === 'ml' ? 0.01 : 0.000001} max={prefs.unit === 'ml' ? 2000 : 2000 / OUNCE_ML} step="any" required value={bottleAmount.amount} onChange={e => bottleAmount.changeAmount(e.target.value)} /><div className="units">{(['ml', 'oz'] as const).map(u => <IonButton fill="outline" type="button" key={u} data-selected={prefs.unit === u ? 'true' : 'false'} aria-pressed={prefs.unit === u ? 'true' : 'false'} onClick={() => updatePrefs({ unit: u })}><span className="button-content">{u === 'ml' ? 'ml' : 'fl oz'}</span></IonButton>)}</div></div>
+          <div className="presets">{(prefs.unit === 'ml' ? [60, 90, 120] : [2, 3, 4]).map(v => <IonButton fill="outline" type="button" data-selected={Number(bottleAmount.amount) === v ? 'true' : 'false'} aria-pressed={Number(bottleAmount.amount) === v ? 'true' : 'false'} key={v} onClick={() => bottleAmount.changeAmount(String(v))}><span className="button-content">{v} {prefs.unit === 'ml' ? 'ml' : 'fl oz'}</span></IonButton>)}</div>
+          <IonButton type="submit" fill="solid" className="primary" disabled={saving || !storageReady}><span className="button-content"><Check size={20} />Save {bottleAmount.amount || '0'} {prefs.unit === 'ml' ? 'ml' : 'fl oz'} feed</span></IonButton>
           <div className="feed-footer"><details><summary>Milk type & notes</summary><label>Milk type<select value={milk} onChange={e => setMilk(e.target.value)}><option>Breast milk</option><option>Formula</option></select></label><label>Notes<textarea value={note} onChange={e => setNote(e.target.value)} maxLength={2000} /></label></details><IonButton fill="outline" type="button" onClick={() => setDialog({ type: 'past' })}><span className="button-content">Log earlier</span></IonButton></div>
         </form> : <>
           <div className="breast-clock">{clock(nursing ? timerValues(nursing, now).total : 0)}</div>
@@ -280,13 +325,13 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
       <section className="card diaper-card">
         <h2><Droplets size={21} />Diaper change</h2>
         <div className="diaper-last"><p><span>Last wet:<strong>{ago(last(e => e.kind === 'diaper' && ['Wet', 'Both'].includes(e.category)))}</strong></span><span>Last dirty:<strong>{ago(last(e => e.kind === 'diaper' && ['Dirty', 'Both'].includes(e.category)))}</strong></span></p><IonButton type="button" fill="outline" onClick={() => openEntry('diaper', true)}><span className="button-content">Log earlier</span></IonButton></div>
-        <div className="diaper-actions">{['Wet', 'Dirty', 'Both'].map(type => <IonButton type="button" fill="outline" key={type} disabled={saving || !storageReady} onClick={() => void saveDiaper(type)}><span className="button-content"><DiaperIcon type={type} />{type}</span></IonButton>)}</div><p className="muted tap-hint">One tap to save. You can undo.</p>
+        <div className="diaper-actions">{['Wet', 'Dirty', 'Both'].map(type => <IonButton type="button" fill="outline" key={type} disabled={saving || !storageReady} onClick={() => void saveDiaper(type)}><span className="button-content"><DiaperIcon type={type} />{type}</span></IonButton>)}</div>
       </section>
       <section className="home-shortcuts" aria-labelledby="quick-actions-heading">
-        <div className="shortcut-grid">{visibleShortcuts.map(kind => kind === 'sleep' || kind === 'tummy' ? timerCard(kind) : <IonButton type="button" fill="outline" className={`shortcut ${kind}`} key={kind} onClick={() => openEntry(kind)}><span className="button-content"><Plus size={20} /><strong>{labels[kind]}</strong></span></IonButton>)}</div>
+        <div className="shortcut-grid">{visibleShortcuts.map(kind => kind === 'sleep' || kind === 'tummy' ? timerCard(kind) : kind === 'pumping' ? <form className="shortcut pumping" key={kind} onSubmit={savePumping}><h3>Pumping</h3><label>Pumping amount ({prefs.unit === 'ml' ? 'ml' : 'fl oz'})<input type="number" inputMode="decimal" min={prefs.unit === 'ml' ? 0.01 : 0.000001} max={prefs.unit === 'ml' ? 2000 : 2000 / OUNCE_ML} step="any" required value={pumpingAmount.amount} onChange={e => pumpingAmount.changeAmount(e.target.value)} /></label><IonButton type="submit" fill="outline" disabled={saving || !storageReady}><span className="button-content">Save pumping</span></IonButton></form> : <IonButton type="button" fill="outline" className={`shortcut ${kind}`} key={kind} onClick={() => openEntry(kind)}><span className="button-content"><Plus size={20} /><strong>{labels[kind]}</strong></span></IonButton>)}</div>
         <div className="section-heading"><h2 id="quick-actions-heading">Your quick actions</h2><IonButton type="button" fill="outline" onClick={() => setDialog({ type: 'shortcuts' })}><span className="button-content">Customize</span></IonButton></div>
       </section>
-      <aside className="card companion"><div className="companion-art" aria-hidden="true"><BabyIcon size={72} strokeWidth={1} /><Sprout size={48} strokeWidth={1} /></div><h2>A little day.<br />A lot of love.</h2><p>One little moment at a time.</p><div className="today-overview"><strong>{entries.filter(e => ['bottle', 'nursing', 'solids'].includes(e.kind) && dayKey(new Date(e.time)) === dayKey(new Date())).length}<small>feeds today</small></strong><strong>{entries.filter(e => e.kind === 'diaper' && dayKey(new Date(e.time)) === dayKey(new Date())).length}<small>changes today</small></strong></div></aside>
+      <aside className="card companion"><h2>Today</h2><div className="today-overview"><strong>{entries.filter(e => ['bottle', 'nursing', 'solids'].includes(e.kind) && dayKey(new Date(e.time)) === dayKey(new Date())).length}<small>feeds</small></strong><strong>{entries.filter(e => e.kind === 'diaper' && dayKey(new Date(e.time)) === dayKey(new Date())).length}<small>changes</small></strong></div></aside>
       <Milestones entries={entries} user={user.id} babyName={baby.name} add={() => openEntry('milestone')} edit={entry => setDialog({ type: 'entry', entry, existing: true })} />
     </div>}
     {baby && view === 'Logs' && <section>
@@ -298,7 +343,7 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
     </section>}
     {baby && view === 'Reports' && <Reports entries={entries} unit={prefs.unit} />}
     {view === 'More' && <div className="more">
-      <section className="card"><h2>Log a little moment</h2><div className="feature-grid">{Object.entries(labels).map(([kind, label]) => <IonButton type="button" fill="outline" key={kind} onClick={() => openEntry(kind as Kind)}><span className="button-content"><Plus size={18} />{label}</span></IonButton>)}</div></section>
+      <section className="card"><h2>Add a log</h2><div className="feature-grid">{Object.entries(labels).map(([kind, label]) => <IonButton type="button" fill="outline" key={kind} onClick={() => openEntry(kind as Kind)}><span className="button-content"><Plus size={18} />{label}</span></IonButton>)}</div></section>
       <section className="card"><h2>Babies & caregivers</h2><label>Current baby<select value={baby?.id || ''} onChange={e => updatePrefs({ babyId: e.target.value })}><option value="" disabled>Select a baby</option>{tracker.babies.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>{baby && <>{baby.owner === user.id && <IonItem button detail className="settings-row" onClick={() => setDialog({ type: 'baby', baby })}><IonLabel>Edit {baby.name}'s profile</IonLabel></IonItem>}<IonItem button detail className="settings-row" onClick={() => void loadCaregivers()}><IonLabel><Users size={19} />Caregiver access</IonLabel></IonItem></>}<IonItem button detail className="settings-row" onClick={() => setDialog({ type: 'baby' })}><IonLabel>Add a baby</IonLabel></IonItem><form onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); void join(String(data.get('token')).trim()); }}><label>Accept invitation code<input name="token" required /></label><IonButton type="submit" fill="outline" disabled={saving}><span className="button-content">Join baby</span></IonButton></form></section>
       <section className="card"><h2>Your preferences</h2><label>Appearance<select value={prefs.appearance} onChange={e => updatePrefs({ appearance: e.target.value as Preferences['appearance'] })}><option value="system">Follow system</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Dark theme<select value={prefs.darkTheme} onChange={e => {
         const theme = e.target.value;
@@ -330,7 +375,7 @@ function Tracker({ user, setAppearance, setDarkTheme }: { user: User; setAppeara
           if (confirm(`Permanently delete ${editing.name} and all synced records, memberships and invitations? This cannot be undone.`)) void execute(async () => { await pb.collection('babies').delete(editing.id); await tracker.refreshBabies(); updatePrefs({ babyId: '' }); setDialog(null); setNotice('Baby and server records deleted. Device-only attachments remain in device storage.'); });
         }}><span className="button-content">Delete baby and all records</span></IonButton>}</form>}
         {dialog?.type === 'feeding' && <><h2>Feeding type</h2><p className="muted">Switch for this feed, or remember it as your default.</p>{(['bottle', 'nursing'] as const).map(kind => <div key={kind} className="mode-choice"><IonButton type="button" fill="outline" onClick={() => { setFeedingOverride(kind); setDialog(null); }}><span className="button-content">{labels[kind]} this time</span></IonButton><IonButton type="button" fill="outline" onClick={() => { updatePrefs({ feeding: kind }); setFeedingOverride(null); setDialog(null); }}><span className="button-content">Make default</span></IonButton></div>)}</>}
-        {dialog?.type === 'past' && <><h2>Log an earlier moment</h2><div className="feature-grid">{Object.entries(labels).map(([kind, label]) => <IonButton type="button" fill="outline" key={kind} onClick={() => openEntry(kind as Kind, true)}><span className="button-content">{label}</span></IonButton>)}</div></>}
+        {dialog?.type === 'past' && <><h2>Log earlier</h2><div className="feature-grid">{Object.entries(labels).map(([kind, label]) => <IonButton type="button" fill="outline" key={kind} onClick={() => openEntry(kind as Kind, true)}><span className="button-content">{label}</span></IonButton>)}</div></>}
         {dialog?.type === 'shortcuts' && <form onSubmit={e => { e.preventDefault(); const data = new FormData(e.currentTarget); updatePrefs({ shortcuts: shortcutKinds.filter(k => data.getAll('shortcut').includes(k)) }); setDialog(null); }}><h2>Customize Home</h2><p>Feeding and diapers stay up front. Choose your other quick actions. Active timers remain visible until saved.</p>{shortcutKinds.map(kind => <label key={kind} className="check-label"><input type="checkbox" name="shortcut" value={kind} defaultChecked={prefs.shortcuts.includes(kind)} />{labels[kind]}</label>)}<IonButton type="submit" fill="solid" className="primary"><span className="button-content">Save quick actions</span></IonButton></form>}
         {dialog?.type === 'caregivers' && baby && <><h2>Caregiver access</h2><p>{baby.name}'s owner {baby.owner === user.id ? `is you (${user.name})` : 'manages invitations and access'}.</p>{members.map(m => <div className="pending-row" key={m.id}><span>{m.name}{m.user === user.id ? ' (you)' : ''}</span><IonButton type="button" fill="outline" className="danger" disabled={saving} onClick={() => {
           if (confirm(`Remove ${m.name}'s access to this baby?`)) void execute(async () => { await pb.collection('memberships').delete(m.id); await tracker.refreshBabies(); setMembers(members.filter(v => v.id !== m.id)); if (m.user === user.id) setDialog(null); });

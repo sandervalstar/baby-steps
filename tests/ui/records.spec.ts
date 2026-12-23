@@ -83,6 +83,84 @@ test('fast bottle/diaper actions, presets, notes, ounces and validation', async 
   expect(await app.locator('.diaper-actions ion-button').evaluateAll(buttons => buttons.map(b => b.querySelectorAll('svg').length))).toEqual([1, 1, 2]);
 });
 
+test('quick feed remembers the latest bottle per baby, reload and unit change', async ({ app, account }) => {
+  const amount = app.getByLabel('Amount', { exact: true });
+  await amount.fill('135');
+  await app.getByRole('button', { name: 'Save 135 ml feed', exact: true }).click(); await synced(app);
+  await app.reload(); await synced(app);
+  await expect(amount).toHaveValue('135');
+
+  const second = await account.pb.collection('babies').create({ name: 'Second baby', birthday: '2026-01-01 00:00:00Z', owner: account.user });
+  await app.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await navigate(app, 'More');
+  const select = app.getByRole('combobox', { name: 'Current baby', exact: true });
+  await expect(select).toContainText('Second baby');
+  await select.selectOption(second.id);
+  await navigate(app, 'Home');
+  await expect(amount).toHaveValue('90');
+  await amount.fill('75');
+  await app.getByRole('button', { name: 'Save 75 ml feed', exact: true }).click(); await synced(app);
+  await navigate(app, 'More'); await select.selectOption(account.baby);
+  await navigate(app, 'Home'); await expect(amount).toHaveValue('135');
+  await app.getByRole('button', { name: 'fl oz', exact: true }).click();
+  await expect(amount).toHaveValue('4.56');
+  await app.getByRole('button', { name: 'Save 4.56 fl oz feed', exact: true }).click(); await synced(app);
+  expect((await account.pb.collection('entries').getFullList({ sort: '-time' }))[0].amountMl).toBe(135);
+  await dismiss(app);
+  await app.getByRole('button', { name: 'ml', exact: true }).click();
+  await expect(amount).toHaveValue('135');
+
+  await amount.fill('140');
+  await account.pb.collection('entries').create({ baby: account.baby, author: account.user, kind: 'bottle', amountMl: 160, category: 'Formula', time: new Date().toISOString() });
+  await app.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await navigate(app, 'Logs');
+  await expect(app.locator('.logs li').filter({ hasText: '160 ml bottle' })).toBeVisible();
+  await navigate(app, 'Home'); await expect(amount).toHaveValue('140');
+});
+
+test('quick pumping can be enabled, saved, undone, reloaded and disabled', async ({ app, account }) => {
+  await expect(app.getByLabel('Pumping amount (ml)', { exact: true })).toHaveCount(0);
+  await app.getByRole('button', { name: 'Customize', exact: true }).click();
+  await app.locator('.dialog').getByRole('checkbox', { name: 'Pumping', exact: true }).check();
+  await app.getByRole('button', { name: 'Save quick actions', exact: true }).click();
+  await expect(app.getByRole('dialog')).not.toBeVisible();
+  const amount = app.getByLabel('Pumping amount (ml)', { exact: true });
+  await amount.fill('80.5');
+  await expect(amount).toHaveValue('80.5');
+  await app.getByRole('button', { name: 'Save pumping', exact: true }).click(); await synced(app);
+  expect((await account.pb.collection('entries').getFullList())[0]).toMatchObject({ kind: 'pumping', amountMl: 80.5, baby: account.baby });
+  await app.getByRole('button', { name: 'Undo', exact: true }).click(); await synced(app);
+  expect(await account.pb.collection('entries').getFullList()).toHaveLength(0);
+  await amount.fill('95');
+  await app.getByRole('button', { name: 'Save pumping', exact: true }).click(); await synced(app);
+  await app.reload(); await synced(app);
+  await expect(amount).toHaveValue('95');
+  await dismiss(app);
+  await app.getByRole('button', { name: 'fl oz', exact: true }).click();
+  await expect(app.getByLabel('Pumping amount (fl oz)', { exact: true })).toHaveValue('3.21');
+  await app.getByRole('button', { name: 'Save pumping', exact: true }).click(); await synced(app);
+  const pumped = await account.pb.collection('entries').getFullList({ filter: 'kind = "pumping"' });
+  expect(pumped).toHaveLength(2);
+  expect(pumped.every(entry => entry.amountMl === 95)).toBe(true);
+  await dismiss(app);
+  await app.getByRole('button', { name: 'ml', exact: true }).click();
+  await app.getByRole('button', { name: 'Customize', exact: true }).click();
+  await app.locator('.dialog').getByRole('checkbox', { name: 'Pumping', exact: true }).uncheck();
+  await app.getByRole('button', { name: 'Save quick actions', exact: true }).click();
+  await expect(app.getByRole('dialog')).not.toBeVisible();
+  await expect(amount).toHaveCount(0);
+  await openForm(app, 'Pumping');
+  await expect(app.locator('.dialog').getByLabel('Amount (ml)', { exact: true })).toBeVisible();
+});
+
+test('quick feed syncs when the device clock is a minute ahead', async ({ app, account }) => {
+  await app.clock.setFixedTime(Date.now() + 60000);
+  await app.getByRole('button', { name: 'Save 90 ml feed', exact: true }).click();
+  await expect.poll(async () => (await account.pb.collection('entries').getFullList()).length).toBe(1);
+  await synced(app);
+  await expect(app.getByRole('alert')).toHaveCount(0);
+});
+
 test('earlier entry chooser, all time presets and invalid inputs', async ({ app, account }) => {
   await app.locator('.feed-card').getByRole('button', { name: 'Log earlier', exact: true }).click();
   await app.locator('.dialog').getByRole('button', { name: 'Bottle feed', exact: true }).click();

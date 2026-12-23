@@ -58,11 +58,11 @@ The production dependency audit is clean. The existing development test/build to
 - Email/password accounts, password reset and verification requests.
 - Multiple baby profiles; owner-controlled, one-use caregiver invitations that expire after seven days.
 - The selected baby's name appears on Home. Switch or add profiles in **More → Babies & caregivers**.
-- Fast bottle logging with a clearly bordered editable amount field, ml/US fl oz, presets, milk type, notes and undo.
+- Fast bottle logging starts with the selected baby's latest bottle amount and supports ml/US fl oz, presets, milk type, notes and undo.
 - Wet, dirty and mixed diaper logging, with independent last-event times.
 - Persistent breastfeeding side timers with pause/resume; sleep and tummy timers. Timers stay available when navigating, switching babies or relaunching.
-- Backdated entries, editing/deletion and immediate undo.
-- Pumping, solids, activities, growth, temperature, medicine, vaccine, journal and milestone records.
+- Backdated entries and editing/deletion. The Undo action remains available for 15 seconds after a change.
+- Pumping amounts can be recorded through More or an optional Home quick-entry card enabled in Customize. Solids, activities, growth, temperature, medicine, vaccine, journal and milestone records are also supported.
 - Configurable Home shortcuts; system-following dark mode. **More -> Your preferences -> Dark theme** switches between Harbor Midnight (navy/teal), Graphite Indigo (graphite/indigo, default), and Warm Charcoal (charcoal/jade). Selection is saved per account on this device, applies throughout the app in dark mode, and leaves light mode unchanged. Choose **Appearance -> Dark** to preview regardless of system appearance. Dark themes use neutral panels, restrained accents, compact decoration and distinct chart colors/patterns.
 - Daily reports and completed-day averages. Separate bottle/feed tiles, stacked milk/solids and wet/dirty/mixed graphs, sleep and tummy time. Missing logs are excluded from averages; today is incomplete.
 - Newest-first private milestone timeline, persistent device-only photo/video attachments and Google Photos sharing links.
@@ -70,6 +70,8 @@ The production dependency audit is clean. The existing development test/build to
 - JSON export for the selected baby. Local attachments are downloaded separately from the timeline.
 
 No medical predictions, percentiles or automated reminders are generated. Caregivers can correct records; the most recently synced edit to the same record wins. Concurrent timers are device-local rather than shared caregiver sessions.
+
+The backend permits up to five minutes of device/server clock difference when syncing logs. Times further ahead are rejected; check the device clock if a record remains pending.
 
 ## Local media and privacy
 

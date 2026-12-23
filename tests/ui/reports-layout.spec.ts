@@ -108,7 +108,7 @@ test('empty reports and backdated bottles change only the completed-day average'
   await navigate(app, 'Reports');
   await expect(app.locator('.average-card.bottles strong')).toHaveText('100 ml');
   await navigate(app, 'Home');
-  await app.getByRole('button', { name: 'Save 90 ml feed', exact: true }).click(); await synced(app);
+  await app.getByRole('button', { name: 'Save 100 ml feed', exact: true }).click(); await synced(app);
   await navigate(app, 'Reports');
   await expect(app.locator('.average-card.bottles strong')).toHaveText('100 ml');
 });

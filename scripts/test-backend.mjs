@@ -33,6 +33,9 @@ try {
   await assert.rejects(outsider.collection('entries').getOne(bottle.id), e => e.status === 404);
   await assert.rejects(outsider.collection('entries').create({ ...payload, author: outsider.authStore.record.id }));
   await assert.rejects(owner.collection('entries').create({ ...payload, amountMl: 0 }));
+  const clockSkewEntry = await owner.collection('entries').create({ ...payload, time: new Date(Date.now() + 60000).toISOString() });
+  await owner.collection('entries').delete(clockSkewEntry.id);
+  await assert.rejects(owner.collection('entries').create({ ...payload, time: new Date(Date.now() + 6 * 60000).toISOString() }));
   await assert.rejects(owner.collection('entries').create({ ...payload, time: '2099-01-01 00:00:00Z' }));
   await assert.rejects(owner.collection('babies').update(baby.id, { owner: outsider.authStore.record.id }));
   await assert.rejects(outsider.send('/api/babysteps/invite', { method: 'POST', body: { baby: baby.id } }), e => e.status === 403);

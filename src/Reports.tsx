@@ -44,23 +44,25 @@ export default function Reports({ entries, unit, now }: { entries: Entry[]; unit
     })}</div>
     <article className="card chart">
       <h2>{metrics.find(m => m.key === metric)!.label} by {hourly ? 'hour' : 'day'}</h2>
-      <p className="muted">{metric === 'bottles' ? unit === 'ml' ? 'ml' : 'US fl oz' : metric === 'sleep' ? 'Hours' : metric === 'tummy' ? 'Minutes' : metric === 'feeds' ? 'Feeds' : 'Changes'} · {hourly ? 'Scroll to see all hours' : 'Dates shown as day of month'}</p>
+      <p className="muted">{metric === 'bottles' ? unit === 'ml' ? 'ml' : 'US fl oz' : metric === 'sleep' ? 'Hours' : metric === 'tummy' ? 'Minutes' : metric === 'feeds' ? 'Feeds' : 'Changes'} · {hourly ? 'Each bar is one hour' : 'Dates shown as day of month'}</p>
       {!!categories.length && <div className="legend">{categories.map(c => <span key={c.key}><i className={c.key} />{c.label}</span>)}</div>}
-      <div className={hourly ? 'hours-scroll' : undefined} role={hourly ? 'region' : undefined} aria-label={hourly ? 'Hourly chart, scroll horizontally' : undefined} tabIndex={hourly ? 0 : undefined}><div className={`bars ${period === 31 ? 'month' : ''} ${hourly ? 'hours' : ''}`} style={{ gridTemplateColumns: `repeat(${days.length}, ${hourly ? 'minmax(64px, 1fr)' : 'minmax(0,1fr)'})` }}>
+      <div className={`bars ${period === 31 ? 'month' : ''} ${hourly ? 'hours' : ''}`} style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0,1fr))` }}>
         {days.map((day, i) => {
           const value = day[metric];
-          const show = hourly || period <= 8 || i === period - 1 || (i % 7 === 0 && i < period - 4);
+          const show = period <= 8 || i === period - 1 || (i % 7 === 0 && i < period - 4);
+          const showHour = i % 8 === 0 || i === 23;
           const detail = categories.map(c => `${c.label}: ${day[c.key]}`).join(', ');
           return <div className="day-bar" key={day.start} role="img" aria-label={`${hourly ? `${dateTime(day.start)} – ${dateTime(day.start + 3600000)}` : date(day)}: ${value === null ? 'No logs' : format(metric, value)}${detail ? `; ${detail}` : ''}${day.partial ? '; today so far' : ''}`}>
-            <span className="bar-value">{show ? value === null ? '—' : short(value) : '\u00a0'}</span>
-            <span className="bar-track">{value === null ? <span className="muted">—</span> :
+            {!hourly && <span className="bar-value">{show ? value === null ? '—' : short(value) : '\u00a0'}</span>}
+            <span className="bar-track">{value === null ? !hourly && <span className="muted">—</span> :
               <span className={`bar-fill ${metric} ${categories.length ? 'stacked' : ''} ${day.partial ? 'partial' : ''}`} style={{ height: `${value / max * 100}%` }}>
                 {categories.map(c => <span className={`segment ${c.key}`} key={c.key} style={{ height: `${value ? day[c.key] / value * 100 : 0}%` }} />)}
               </span>}</span>
-            <span className="bar-date">{show ? hourly ? hourLabel(day.start) : new Date(day.start).getDate() : '\u00a0'}</span>
+            <span className="bar-date">{hourly ? showHour ? hourLabel(day.start) : '' : show ? new Date(day.start).getDate() : '\u00a0'}</span>
           </div>;
         })}
-      </div></div>
+      </div>
+      {hourly && <details className="hourly-details"><summary>Hourly details</summary><table><thead><tr><th scope="col">Time</th><th scope="col">{metrics.find(m => m.key === metric)!.label}</th></tr></thead><tbody>{days.map(day => <tr key={day.start}><td>{dateTime(day.start)} – {dateTime(day.start + 3600000)}</td><td>{day[metric] === null ? 'No logs' : format(metric, day[metric])}{categories.length > 0 && ` (${categories.map(c => `${c.label}: ${day[c.key]}`).join(', ')})`}</td></tr>)}</tbody></table></details>}
       {metric === 'feeds' && <p className="muted">Milk includes bottles & breastfeeding. Solids counts logged meals.</p>}
       {metric === 'diapers' && <p className="muted">Mixed means wet & dirty together, counted as one change.</p>}
       {metric === 'tummy' && <p className="muted">Includes timed tummy time and activities marked Tummy time.</p>}

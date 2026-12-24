@@ -65,7 +65,7 @@ test('comprehensive 31-day data: exact averages, stacks, missing days, static ch
   await app.getByRole('button', { name: 'Last 24h', exact: true }).click();
   await expect(app.locator('.day-bar')).toHaveCount(24);
   await expect(app.locator('.average-card.bottles')).toContainText('Last 24 hours');
-  await expect(app.getByRole('region', { name: 'Hourly chart, scroll horizontally' })).toBeVisible();
+  await expect(app.getByText('Each bar is one hour')).toBeVisible();
 });
 
 test('last 24 hours shows rolling totals and hourly buckets across midnight', async ({ app, account }) => {
@@ -93,9 +93,14 @@ test('last 24 hours shows rolling totals and hourly buckets across midnight', as
   await expect(app.locator('.day-bar')).toHaveCount(24);
   await expect(app.locator('.day-bar').first()).toHaveAttribute('aria-label', /100 ml/);
   await expect(app.locator('.day-bar').last()).toHaveAttribute('aria-label', /120 ml/);
+  await app.getByText('Hourly details', { exact: true }).click();
+  await expect(app.locator('.hourly-details tbody tr')).toHaveCount(24);
+  await expect(app.locator('.hourly-details tbody tr').first()).toContainText('100 ml');
+  await expect(app.locator('.hourly-details tbody tr').last()).toContainText('120 ml');
   await app.locator('.average-card.tummy').click();
   await expect(app.locator('.day-bar').nth(22)).toHaveAttribute('aria-label', /30 min/);
   await expect(app.locator('.day-bar').last()).toHaveAttribute('aria-label', /30 min/);
+  await expect(app.locator('.hourly-details tbody tr').last()).toContainText('30 min');
   await app.getByRole('button', { name: '7 days', exact: true }).click();
   await expect(app.locator('.day-bar')).toHaveCount(8);
   await expect(app.locator('.average-card.bottles')).toContainText('Average / day');
@@ -167,9 +172,20 @@ test('responsive light/dark layouts, primary target size, chart label collisions
       }
       await navigate(app, 'Reports');
       await app.getByRole('button', { name: 'Last 24h', exact: true }).click();
-      const hourly = app.getByRole('region', { name: 'Hourly chart, scroll horizontally' });
-      expect(await hourly.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
-      const hourLabels = await hourly.locator('.bar-date').evaluateAll(elements => elements.map(e => ({ left: e.getBoundingClientRect().left, right: e.getBoundingClientRect().right, scrollWidth: e.scrollWidth, clientWidth: e.clientWidth })));
+      const hourly = app.locator('.bars.hours');
+      expect(await hourly.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+      const bars = await hourly.locator('.day-bar').evaluateAll(elements => elements.map(e => {
+        const bounds = e.getBoundingClientRect(), parent = e.parentElement!.getBoundingClientRect();
+        return { left: bounds.left, right: bounds.right, parentLeft: parent.left, parentRight: parent.right, width: bounds.width };
+      }));
+      expect(bars).toHaveLength(24);
+      for (const bar of bars) {
+        expect(bar.width).toBeGreaterThan(0);
+        expect(bar.left).toBeGreaterThanOrEqual(bar.parentLeft - 0.5);
+        expect(bar.right).toBeLessThanOrEqual(bar.parentRight + 0.5);
+      }
+      const hourLabels = await hourly.locator('.bar-date').evaluateAll(elements => elements.filter(e => e.textContent?.trim()).map(e => ({ left: e.getBoundingClientRect().left, right: e.getBoundingClientRect().right, scrollWidth: e.scrollWidth, clientWidth: e.clientWidth })));
+      expect(hourLabels).toHaveLength(4);
       for (let i = 0; i < hourLabels.length; i++) {
         expect(hourLabels[i].scrollWidth).toBeLessThanOrEqual(hourLabels[i].clientWidth);
         if (i) expect(hourLabels[i].left).toBeGreaterThanOrEqual(hourLabels[i - 1].right);

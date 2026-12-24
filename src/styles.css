@@ -203,9 +203,12 @@ ion-button.shortcut .button-content { flex-direction: column; align-items: flex-
 .legend > span { display: flex; align-items: center; gap: 7px; }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .bars { display: grid; gap: 8px; margin: 22px 0 16px; }
-.hours-scroll { overflow-x: auto; }
-.bars.hours { width: max(100%, 1720px); }
-.hours .bar-date { white-space: nowrap; font-size: 11px; }
+.bars.hours { gap: 1px; }
+.hours .bar-date:not(:empty) { width: 52px; margin-left: calc((100% - 52px) / 2); white-space: nowrap; font-size: 11px; }
+.hours .day-bar:first-child .bar-date { margin-left: 0; text-align: left; }
+.hours .day-bar:last-child .bar-date { margin-left: calc(100% - 52px); text-align: right; }
+.hourly-details table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.hourly-details th, .hourly-details td { padding: 8px 4px; text-align: left; border-bottom: 1px solid var(--line); }
 .day-bar { min-width: 0; text-align: center; }
 .bar-value { display: block; font-size: 12px; min-height: 22px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bar-track { height: 135px; display: flex; align-items: flex-end; justify-content: center; background: repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 40px); }

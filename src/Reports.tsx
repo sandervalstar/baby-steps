@@ -53,7 +53,7 @@ export default function Reports({ entries, unit, now }: { entries: Entry[]; unit
           const showHour = i % 8 === 0 || i === 23;
           const detail = categories.map(c => `${c.label}: ${day[c.key]}`).join(', ');
           return <div className="day-bar" key={day.start} role="img" aria-label={`${hourly ? `${dateTime(day.start)} – ${dateTime(day.start + 3600000)}` : date(day)}: ${value === null ? 'No logs' : format(metric, value)}${detail ? `; ${detail}` : ''}${day.partial ? '; today so far' : ''}`}>
-            {!hourly && <span className="bar-value">{show ? value === null ? '—' : short(value) : '\u00a0'}</span>}
+            <span className="bar-value">{hourly ? <span>{value === null ? '—' : short(value)}</span> : show ? value === null ? '—' : short(value) : '\u00a0'}</span>
             <span className="bar-track">{value === null ? !hourly && <span className="muted">—</span> :
               <span className={`bar-fill ${metric} ${categories.length ? 'stacked' : ''} ${day.partial ? 'partial' : ''}`} style={{ height: `${value / max * 100}%` }}>
                 {categories.map(c => <span className={`segment ${c.key}`} key={c.key} style={{ height: `${value ? day[c.key] / value * 100 : 0}%` }} />)}
